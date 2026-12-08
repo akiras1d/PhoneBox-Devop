@@ -1,0 +1,362 @@
+<!-- Código da playlist -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: #121212;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .playlist-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, #282828 0%, #121212 100%);
+    border-bottom: 1px solid #282828;
+    flex-shrink: 0;
+  }
+  .playlist-cover {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    object-fit: cover;
+    background: #282828;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .playlist-meta { overflow: hidden; flex: 1; }
+  .playlist-type {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #b3b3b3;
+  }
+  .playlist-title {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .tracks-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 6px;
+  }
+  .tracks-container::-webkit-scrollbar { width: 4px; }
+  .tracks-container::-webkit-scrollbar-thumb { background: #3e3e3e; border-radius: 4px; }
+
+  .track-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .track-row:active { background: #2a2a2a; }
+  .track-row:hover { background: rgba(255,255,255,0.07); }
+
+  .track-num {
+    width: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: #b3b3b3;
+    flex-shrink: 0;
+  }
+  .track-row.active .track-num,
+  .track-row.active .track-name {
+    color: #1ed760;
+  }
+
+  .track-thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 3px;
+    object-fit: cover;
+    background: #282828;
+    flex-shrink: 0;
+  }
+
+  .track-details { flex: 1; min-width: 0; }
+  .track-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-artist {
+    font-size: 11px;
+    color: #b3b3b3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .track-duration {
+    font-size: 11px;
+    color: #b3b3b3;
+    flex-shrink: 0;
+    margin-left: 6px;
+  }
+
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .eq span {
+    width: 2px;
+    background: #1ed760;
+    animation: bounce 0.8s infinite ease-in-out;
+  }
+  .eq span:nth-child(2) { animation-delay: 0.2s; }
+  .eq span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 100% { height: 3px; }
+    50% { height: 12px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="playlist-header">
+    <img id="ctx-cover" class="playlist-cover" src="" alt="">
+    <div class="playlist-meta">
+      <div class="playlist-type" id="ctx-type">Spotify</div>
+      <div class="playlist-title" id="ctx-title">Conectando...</div>
+    </div>
+  </div>
+
+  <div class="tracks-container" id="tracks-list"></div>
+
+<script>
+const CLIENT_ID = "SEU_CLIENT_ID";
+const CLIENT_SECRET = "SEU_CLIENT_SECRET";
+const REFRESH_TOKEN = "SEU_REFRESH_TOKEN";
+
+let accessToken = "";
+let currentContextUri = "";
+let currentTrackId = "";
+let cachedTracks = [];
+let isQueueMode = false;
+
+function formatDuration(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${min}:${sec < 10 ? "0" : ""}${sec}`;
+}
+
+async function refreshAccessToken() {
+  const res = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Authorization": "Basic " + btoa(CLIENT_ID + ":" + CLIENT_SECRET)
+    },
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: REFRESH_TOKEN
+    })
+  });
+  const data = await res.json();
+  if (data.access_token) accessToken = data.access_token;
+}
+
+async function apiFetch(url, options = {}) {
+  if (!accessToken) await refreshAccessToken();
+  options.headers = { ...options.headers, "Authorization": `Bearer ${accessToken}` };
+  let res = await fetch(url, options);
+  if (res.status === 401) {
+    await refreshAccessToken();
+    options.headers["Authorization"] = `Bearer ${accessToken}`;
+    res = await fetch(url, options);
+  }
+  return res;
+}
+
+async function playTrack(trackUri, contextUri, index) {
+  if (isQueueMode && index > 0) {
+    for (let i = 0; i < index; i++) {
+      await apiFetch("https://api.spotify.com/v1/me/player/next", { method: "POST" });
+    }
+  } else {
+    const body = contextUri
+      ? { context_uri: contextUri, offset: { uri: trackUri } }
+      : { uris: [trackUri] };
+
+    await apiFetch("https://api.spotify.com/v1/me/player/play", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+  }
+  setTimeout(updateState, 600);
+}
+
+async function loadContextTracks(context) {
+  const parts = context.uri.split(":");
+  const type = parts[1];
+  const id = parts[parts.length - 1];
+
+  if (type === "playlist") {
+    const metaRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}`);
+    if (metaRes.ok) {
+      const meta = await metaRes.json();
+      document.getElementById("ctx-type").textContent = "Playlist";
+      document.getElementById("ctx-title").textContent = meta.name;
+      if (meta.images?.[0]?.url) document.getElementById("ctx-cover").src = meta.images[0].url;
+    }
+
+    const tracksRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}/tracks?limit=50`);
+    if (tracksRes.ok) {
+      const tData = await tracksRes.json();
+      const items = (tData.items || [])
+        .map(i => i.track || i.item)
+        .filter(t => t && t.id);
+      if (items.length > 0) {
+        cachedTracks = items;
+        isQueueMode = false;
+        return true;
+      }
+    }
+  }
+
+  if (type === "album") {
+    const res = await apiFetch(`https://api.spotify.com/v1/albums/${id}`);
+    if (res.ok) {
+      const data = await res.json();
+      document.getElementById("ctx-type").textContent = "Álbum";
+      document.getElementById("ctx-title").textContent = data.name;
+      const coverUrl = data.images?.[0]?.url || "";
+      if (coverUrl) document.getElementById("ctx-cover").src = coverUrl;
+
+      const items = (data.tracks?.items || []).map(t => ({
+        ...t,
+        album: { images: [{ url: coverUrl }] }
+      }));
+      if (items.length > 0) {
+        cachedTracks = items;
+        isQueueMode = false;
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+async function loadQueueFallback(currentItem, hasHeader) {
+  const qRes = await apiFetch("https://api.spotify.com/v1/me/player/queue");
+  if (!qRes.ok) return;
+  const qData = await qRes.json();
+
+  if (!hasHeader) {
+    document.getElementById("ctx-type").textContent = "Fila de Reprodução";
+    document.getElementById("ctx-title").textContent = currentItem.album?.name || "Tocando Agora";
+    if (currentItem.album?.images?.[0]?.url) {
+      document.getElementById("ctx-cover").src = currentItem.album.images[0].url;
+    }
+  }
+
+  const rawList = [qData.currently_playing || currentItem, ...(qData.queue || [])].filter(Boolean);
+  const seen = new Set();
+  cachedTracks = rawList.filter(t => {
+    if (!t.id || seen.has(t.id)) return false;
+    seen.add(t.id);
+    return true;
+  });
+  isQueueMode = true;
+}
+
+function renderTracks(activeId, contextUri) {
+  const container = document.getElementById("tracks-list");
+  if (cachedTracks.length === 0) {
+    container.innerHTML = `<div style="padding: 16px; color: #b3b3b3; font-size: 12px; text-align: center;">Nenhuma faixa encontrada na fila.</div>`;
+    return;
+  }
+
+  container.innerHTML = cachedTracks.map((track, idx) => {
+    const isActive = track.id === activeId;
+    const thumb = track.album?.images?.[track.album.images.length - 1]?.url || "";
+    const artists = (track.artists || []).map(a => a.name).join(", ");
+    const numCol = isActive
+      ? `<div class="eq"><span></span><span></span><span></span></div>`
+      : (idx + 1);
+
+    return `
+      <div class="track-row ${isActive ? "active" : ""}" id="track-${track.id}"
+           onclick="playTrack('${track.uri}', '${isQueueMode ? "" : contextUri}', ${idx})">
+        <div class="track-num">${numCol}</div>
+        <img class="track-thumb" src="${thumb}" alt="">
+        <div class="track-details">
+          <div class="track-name">${track.name}</div>
+          <div class="track-artist">${artists}</div>
+        </div>
+        <div class="track-duration">${formatDuration(track.duration_ms || 0)}</div>
+      </div>`;
+  }).join("");
+
+  const activeEl = document.getElementById(`track-${activeId}`);
+    if (activeEl && container) {
+    const targetTop = activeEl.offsetTop - container.offsetTop - (container.clientHeight / 2) + (activeEl.clientHeight / 2);
+    container.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  }
+}
+
+async function updateState() {
+  try {
+    const res = await apiFetch("https://api.spotify.com/v1/me/player");
+    if (res.status === 204 || !res.ok) return;
+    const data = await res.json();
+    if (!data.item) return;
+
+    const newContextUri = data.context?.uri || "";
+    const newTrackId = data.item.id;
+
+    if (newContextUri !== currentContextUri || cachedTracks.length === 0) {
+      currentContextUri = newContextUri;
+      const loaded = newContextUri ? await loadContextTracks(data.context) : false;
+
+      if (!loaded) {
+        const hasHeader = document.getElementById("ctx-title").textContent !== "Conectando...";
+        await loadQueueFallback(data.item, hasHeader);
+      }
+      currentTrackId = newTrackId;
+      renderTracks(currentTrackId, currentContextUri);
+    } else if (newTrackId !== currentTrackId) {
+      currentTrackId = newTrackId;
+      if (isQueueMode) {
+        await loadQueueFallback(data.item, true);
+      }
+      renderTracks(currentTrackId, currentContextUri);
+    }
+  } catch (e) {}
+}
+
+refreshAccessToken().then(() => {
+  updateState();
+  setInterval(updateState, 3000);
+  setInterval(refreshAccessToken, 50 * 60 * 1000);
+});
+</script>
+</body>
+</html>
