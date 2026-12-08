@@ -57,6 +57,30 @@ O widget exibe no painel embutido informações da conta GitHub, repositórios, 
 Consulte o [documento de configuração das integrações de API](./SETTINGS.md) para configurar GitHub, Cloudflare e Spotify.
 
 
+### Playlist do Spotify
+
+**Identificador:** `playlist-spotify-widget`  
+**Código:** [playlist-spotify-widget.html](./playlist-spotify-widget.html)  
+**Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API do Spotify.
+
+O widget exibe e controla uma playlist ou álbum, incluindo faixas e controles de reprodução do Spotify.
+
+#### Configuração da integração
+
+Consulte o [guia de configurações dos widgets](./SETTINGS.md) para configurar as credenciais e a autorização do Spotify.
+
+### Letras do Spotify
+
+**Identificador:** `lyrics-spotify-widget`  
+**Código:** [lyrics-spotify-widget.html](./lyrics-spotify-widget.html)  
+**Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API do Spotify e ao serviço LRCLIB para letras sincronizadas.
+
+O widget acompanha a faixa em reprodução e apresenta letras sincronizadas, quando disponíveis, com navegação entre trechos da música.
+
+#### Configuração da integração
+
+Consulte o [guia de configurações dos widgets](./SETTINGS.md) para configurar as credenciais e a autorização do Spotify.
+
 ### Sessões da Cloudflare
 
 **Identificador:** `cloudflare-session`  
