@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #0d0d0d;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: 1.72fr 1fr;
+    grid-template-rows: 1.18fr 1fr;
+    gap: clamp(6px, 2.2vw, 12px);
+    width: 100%;
+    height: 100%;
+    padding: clamp(6px, 2.2vw, 12px);
+  }
+
+  .card {
+    background: #161616;
+    border: 1px solid #262626;
+    border-radius: clamp(12px, 4vw, 18px);
+    padding: clamp(8px, 2.5vw, 14px) clamp(10px, 3vw, 16px);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* 1. Bloco Principal da Hora (Matriz Ndot Nothing OS + Fundo Padrão) */
+  .card-time {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: clamp(16px, 4vw, 24px);
+  }
+
+  .time-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2.6vw, 14px);
+    width: 100%;
+    margin-top: -4px;
+  }
+
+  .dot-clock-svg {
+    height: clamp(32px, 11.8vw, 62px);
+    width: auto;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.14));
+  }
+
+  .dot-on {
+    fill: #ffffff;
+  }
+
+  .dot-off {
+    fill: rgba(255, 255, 255, 0.015);
+  }
+
+  /* Segundos verticais em JetBrains Mono alinhados à altura da matriz */
+  .time-seconds {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(19px, 7.2vw, 38px);
+    font-weight: 800;
+    color: #777777;
+    line-height: 1;
+    letter-spacing: 1px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Barra de progresso do dia ultra-compacta na base do card */
+  .progress-section {
+    position: absolute;
+    bottom: clamp(5px, 1.4vw, 8px);
+    left: clamp(10px, 3vw, 16px);
+    right: clamp(10px, 3vw, 16px);
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2vw, 14px);
+  }
+
+  .progress-segments {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+    height: 3px;
+  }
+
+  .segment {
+    flex: 1;
+    background: #222222;
+    border-radius: 1px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .segment-fill {
+    height: 100%;
+    width: 0%;
+    background: #1ed760;
+    transition: width 1s linear;
+  }
+
+  .progress-percentage {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(8px, 2.4vw, 10px);
+    font-weight: 700;
+    color: #666666;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* 2. Bloco do Calendário (Superior Direito) */
+  .card-calendar {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: clamp(2px, 0.8vh, 4px);
+  }
+
+  .cal-header {
+    font-size: clamp(8px, 2.3vw, 11px);
+    font-weight: 800;
+    color: #f38020;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .cal-day-num {
+    font-size: clamp(24px, 8.5vw, 42px);
+    font-weight: 800;
+    line-height: 1;
+    color: #ffffff;
+  }
+
+  .cal-weekday {
+    font-size: clamp(9px, 2.6vw, 11px);
+    font-weight: 700;
+    color: #888888;
+    text-transform: capitalize;
+    white-space: nowrap;
+  }
+
+  /* 3. Bloco do Clima (Inferior Esquerdo) */
+  .card-weather {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(6px, 2vw, 12px);
+  }
+
+  .weather-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .weather-header {
+    font-size: clamp(7px, 2.1vw, 9px);
+    font-weight: 800;
+    color: #888888;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .temp-current {
+    font-size: clamp(20px, 7.2vw, 34px);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .weather-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding-top: clamp(6px, 2vh, 10px);
+    min-width: 0;
+  }
+
+  .feels-like {
+    font-size: clamp(8px, 2.4vw, 10px);
+    color: #999999;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .temp-limits {
+    font-size: clamp(8px, 2.4vw, 10px);
+    color: #666666;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .weather-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .weather-icon svg {
+    width: clamp(22px, 7.5vw, 34px);
+    height: clamp(22px, 7.5vw, 34px);
+    fill: none;
+    stroke: #888888;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 4. Bloco de Status da Conexão (Inferior Direito) */
+  .card-status {
+    grid-column: 2;
+    grid-row: 2;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, 1vh, 6px);
+  }
+
+  .status-label {
+    font-size: clamp(8px, 2.4vw, 10px);
+    font-weight: 800;
+    color: #888888;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.4vw, 7px);
+    font-size: clamp(9px, 2.8vw, 12px);
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .pulse-dot {
+    width: clamp(6px, 2vw, 8px);
+    height: clamp(6px, 2vw, 8px);
+    background: #1ed760;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #1ed760;
+    animation: pulse 1.8s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  .pulse-dot.offline {
+    background: #f38020;
+    box-shadow: 0 0 6px rgba(243, 128, 32, 0.6);
+    animation: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.65; }
+    50% { transform: scale(1.2); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bento-grid">
+    <!-- Bloco 1: Hora (Matriz Ndot Nothing) + Segundos em JetBrains Mono -->
+    <div class="card card-time">
+      <div class="time-wrapper">
+        <svg class="dot-clock-svg" id="dot-clock" viewBox="0 0 254 68" aria-label="Horário"></svg>
+        <div class="time-seconds" id="seconds">00</div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-segments">
+          <div class="segment"><div class="segment-fill" id="seg-1"></div></div>
+          <div class="segment"><div class="segment-fill" id="seg-2"></div></div>
+          <div class="segment"><div class="segment-fill" id="seg-3"></div></div>
+        </div>
+        <div class="progress-percentage" id="progress-text">0%</div>
+      </div>
+    </div>
+
+    <!-- Bloco 2: Calendário -->
+    <div class="card card-calendar">
+      <div class="cal-header" id="cal-month">DEZEMBRO</div>
+      <div class="cal-day-num" id="cal-day">--</div>
+      <div class="cal-weekday" id="cal-weekday">---</div>
+    </div>
+
+    <!-- Bloco 3: Clima (Valparaíso - SP) -->
+    <div class="card card-weather">
+      <div class="weather-left">
+        <div class="weather-header">Valparaíso</div>
+        <div class="temp-current" id="current-temp">--°</div>
+      </div>
+      <div class="weather-meta">
+        <div class="feels-like" id="feels-like">Sensação --°</div>
+        <div class="temp-limits" id="temp-range">↑--° ↓--°</div>
+      </div>
+      <div class="weather-right">
+        <div class="weather-icon" id="weather-icon">
+          <svg viewBox="0 0 24 24"><path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 8.58A5 5 0 005 21h14a5 5 0 000-4.1z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloco 4: Conexão PC-FNET -->
+    <div class="card card-status">
+      <div class="status-label">PC-FNET</div>
+      <div class="status-indicator">
+        <div class="pulse-dot" id="status-dot"></div>
+        <span id="status-text">Online</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Matriz 5x7 de pontos redondos idêntica à tipografia Ndot da Nothing OS
+  const NDOT_GLYPHS = {
+    '0': [
+      [0,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,1,1],
+      [1,0,1,0,1],
+      [1,1,0,0,1],
+      [1,0,0,0,1],
+      [0,1,1,1,0]
+    ],
+    '1': [
+      [0,0,1,0,0],
+      [0,1,1,0,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,1,1,1,0]
+    ],
+    '2': [
+      [0,1,1,1,0],
+      [1,0,0,0,1],
+      [0,0,0,0,1],
+      [0,0,1,1,0],
+      [0,1,0,0,0],
+      [1,0,0,0,0],
+      [1,1,1,1,1]
+    ],
+    '3': [
+      [1,1,1,1,0],
+      [0,0,0,0,1],
+      [0,0,0,0,1],
+      [0,1,1,1,0],
+      [0,0,0,0,1],
+      [0,0,0,0,1],
+      [1,1,1,1,0]
+    ],
+    '4': [
+      [0,0,0,1,0],
+      [0,0,1,1,0],
+      [0,1,0,1,0],
+      [1,0,0,1,0],
+      [1,1,1,1,1],
+      [0,0,0,1,0],
+      [0,0,0,1,0]
+    ],
+    '5': [
+      [1,1,1,1,1],
+      [1,0,0,0,0],
+      [1,1,1,1,0],
+      [0,0,0,0,1],
+      [0,0,0,0,1],
+      [1,0,0,0,1],
+      [0,1,1,1,0]
+    ],
+    '6': [
+      [0,1,1,1,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [0,1,1,1,0]
+    ],
+    '7': [
+      [1,1,1,1,1],
+      [0,0,0,0,1],
+      [0,0,0,1,0],
+      [0,0,1,0,0],
+      [0,1,0,0,0],
+      [0,1,0,0,0],
+      [0,1,0,0,0]
+    ],
+    '8': [
+      [0,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [0,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [0,1,1,1,0]
+    ],
+    '9': [
+      [0,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [0,1,1,1,1],
+      [0,0,0,0,1],
+      [0,0,0,0,1],
+      [0,1,1,1,0]
+    ],
+    ':': [
+      [0],
+      [0],
+      [1],
+      [0],
+      [1],
+      [0],
+      [0]
+    ]
+  };
+
+  let lastRenderedTime = '';
+
+  function renderDotClock(timeStr, colonVisible) {
+    const svg = document.getElementById('dot-clock');
+    const step = 10;
+    const radius = 3.9;
+    const charGap = 12;
+
+    let cursorX = radius;
+    let markup = '';
+
+    for (let i = 0; i < timeStr.length; i++) {
+      const ch = timeStr[i];
+      const matrix = NDOT_GLYPHS[ch];
+      const cols = matrix[0].length;
+
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cx = cursorX + c * step;
+          const cy = radius + r * step;
+          const isLit = matrix[r][c] === 1 && (ch !== ':' || colonVisible);
+          markup += `<circle cx="${cx}" cy="${cy}" r="${radius}" class="${isLit ? 'dot-on' : 'dot-off'}"/>`;
+        }
+      }
+      cursorX += (cols - 1) * step + radius * 2 + charGap;
+    }
+
+    svg.innerHTML = markup;
+  }
+
+  function updateTime() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = now.getSeconds();
+    const secondsStr = String(seconds).padStart(2, '0');
+
+    const timeStr = `${hours}:${minutes}`;
+    const colonVisible = seconds % 2 === 0;
+    const renderKey = `${timeStr}-${colonVisible}`;
+
+    if (renderKey !== lastRenderedTime) {
+      renderDotClock(timeStr, colonVisible);
+      lastRenderedTime = renderKey;
+    }
+
+    document.getElementById('seconds').textContent = secondsStr;
+
+    // Barra de progresso do dia segmentada por turnos (3 x 8h = 24h)
+    const secondsToday = (now.getHours() * 3600) + (now.getMinutes() * 60) + seconds;
+    const progressPercent = (secondsToday / 86400) * 100;
+
+    document.getElementById('progress-text').textContent = `${Math.floor(progressPercent)}%`;
+
+    const seg1Fill = Math.min(100, Math.max(0, (progressPercent - 0) * 3));
+    const seg2Fill = Math.min(100, Math.max(0, (progressPercent - 33.33) * 3));
+    const seg3Fill = Math.min(100, Math.max(0, (progressPercent - 66.66) * 3));
+
+    document.getElementById('seg-1').style.width = `${seg1Fill}%`;
+    document.getElementById('seg-2').style.width = `${seg2Fill}%`;
+    document.getElementById('seg-3').style.width = `${seg3Fill}%`;
+
+    // Calendário dinâmico (somente nome do mês por extenso em laranja)
+    const dayStr = String(now.getDate()).padStart(2, '0');
+    const formattedMonth = now.toLocaleDateString('pt-BR', { month: 'long' }).toUpperCase();
+    const weekday = now.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0];
+
+    document.getElementById('cal-month').textContent = formattedMonth;
+    document.getElementById('cal-day').textContent = dayStr;
+    document.getElementById('cal-weekday').textContent = weekday;
+  }
+
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // Consulta do clima real e sensação térmica de Valparaíso - SP (Open-Meteo)
+  async function fetchWeather() {
+    const lat = -21.2267;
+    const lon = -50.8675;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo`;
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+
+      const currentTemp = Math.round(data.current.temperature_2m);
+      const apparentTemp = Math.round(data.current.apparent_temperature);
+      const maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+      const minTemp = Math.round(data.daily.temperature_2m_min[0]);
+      const weatherCode = data.current.weather_code;
+
+      document.getElementById('current-temp').textContent = `${currentTemp}°`;
+      document.getElementById('feels-like').textContent = `Sensação ${apparentTemp}°`;
+      document.getElementById('temp-range').textContent = `↑${maxTemp}° ↓${minTemp}°`;
+
+      updateWeatherIcon(weatherCode);
+    } catch (error) {
+      document.getElementById('current-temp').textContent = '--°';
+      document.getElementById('feels-like').textContent = 'Sem conexão';
+    }
+  }
+
+  function updateWeatherIcon(code) {
+    const container = document.getElementById('weather-icon');
+    let svgContent = '';
+
+    if (code === 0) {
+      svgContent = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
+    } else if ([1, 2, 3].includes(code)) {
+      svgContent = `<svg viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M1 12h2M18.36 5.64l1.42-1.42M20 17.58A5 5 0 0018 8h-1.26a8 8 0 10-11.62 8.58A5 5 0 005 21h14a5 5 0 001-3.42z"/></svg>`;
+    } else if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
+      svgContent = `<svg viewBox="0 0 24 24"><path d="M20 16.58A5 5 0 0018 7h-1.26a8 8 0 10-11.62 8.58A5 5 0 005 20h14a5 5 0 001-3.42zM8 21v2M12 21v2M16 21v2"/></svg>`;
+    } else if ([95, 96, 99].includes(code)) {
+      svgContent = `<svg viewBox="0 0 24 24"><path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 8.58A5 5 0 005 21h14a5 5 0 000-4.1zM13 10l-3 5h4l-2 5"/></svg>`;
+    } else {
+      svgContent = `<svg viewBox="0 0 24 24"><path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 8.58A5 5 0 005 21h14a5 5 0 000-4.1z"/></svg>`;
+    }
+
+    container.innerHTML = svgContent;
+  }
+
+  // Verificação ativa do túnel local (porta 8787)
+ let isCheckingProxy = false;
+
+async function checkProxyStatus() {
+  if (isCheckingProxy) return;
+  isCheckingProxy = true;
+
+  const dot = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+
+  const setOnline = () => {
+    dot.classList.remove('offline');
+    text.textContent = 'Online';
+  };
+
+  const setOffline = () => {
+    dot.classList.add('offline');
+    text.textContent = 'Offline';
+  };
+
+  try {
+    // 1. Tentativa via fetch com timeout mais tolerante ao túnel ADB
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    try {
+      await fetch('http://127.0.0.1:8787/', {
+        mode: 'no-cors',
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      setOnline();
+      return;
+    } catch (e) {
+      clearTimeout(timeoutId);
+    }
+
+    // 2. Fallback por imagem apenas se realmente carregar (onload)
+    const imgOk = await new Promise((resolve) => {
+      const img = new Image();
+      const timer = setTimeout(() => {
+        img.src = '';
+        resolve(false);
+      }, 3500);
+
+      img.onload = () => {
+        clearTimeout(timer);
+        resolve(true);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve(false);
+      };
+      img.src = `http://127.0.0.1:8787/?t=${Date.now()}`;
+    });
+
+    if (imgOk) {
+      setOnline();
+    } else {
+      setOffline();
+    }
+  } finally {
+    isCheckingProxy = false;
+  }
+}
+
+  fetchWeather();
+  checkProxyStatus();
+  setInterval(fetchWeather, 30 * 60 * 1000);
+  setInterval(checkProxyStatus, 10000);
+</script>
+</body>
+</html> 
