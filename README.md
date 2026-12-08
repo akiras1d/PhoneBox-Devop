@@ -38,3 +38,21 @@ O widget combina um relógio em matriz de pontos, inspirado na identidade visual
 - **Bordas:** `#262626`
 - **Progresso e estado online:** `#1ed760`
 - **Destaques na demonstração:** `#f38020`
+
+### Sessão do GitHub
+
+**Identificador:** `github-session`  
+**Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API do GitHub.
+
+O widget exibe no painel embutido informações da conta GitHub, repositórios, eventos recentes ou atividade de desenvolvimento. Mantém a identidade visual escura do painel, com cartões de bordas sutis e tipografia monoespaçada.
+
+#### Demonstração
+
+![Demonstração do widget de sessão do GitHub](./github-session.png)
+
+#### Credenciais e autenticação
+
+- **Token de acesso:** necessário para autenticar requisições à API do GitHub. Podem ser usados fine-grained personal access tokens ou Classic PAT com os escopos mínimos de leitura necessários para perfil, repositórios ou workflows. A autenticação também ajuda a evitar os limites mais restritos de requisições anônimas e permite acesso a recursos privados conforme as permissões concedidas.
+- **Identificador da conta (Account ID):** vincula a consulta ou o contexto da sessão ao usuário ou à organização corretos. A integração pode esperar o ID numérico ou o slug da conta/organização.
+- **Segredos de aplicação:** necessários quando as consultas passam por um backend, proxy ou fluxo OAuth/webhook. Segredos de cliente, signing secrets e variáveis de ambiente protegem o token e evitam expor credenciais no HTML ou JavaScript enviado ao navegador ou WebView.
+- **Gestão segura:** tokens, identificadores de conta e segredos não devem ser fixados no código-fonte público ou compartilhado. Armazene-os em variáveis de ambiente, cofres locais ou na camada de servidor/túnel que fornece os dados ao widget.
