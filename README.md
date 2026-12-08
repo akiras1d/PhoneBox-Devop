@@ -7,6 +7,7 @@ Repositório para registrar alterações de código dos arquivos HTML personaliz
 ### Relógio & Bento Dashboard
 
 **Identificador:** `card-time`  
+**Código:** [card-time.html](./card-time.html)  
 **Tecnologias:** HTML5, CSS3 e JavaScript puro.
 
 O widget combina um relógio em matriz de pontos, inspirado na identidade visual Ndot da Nothing OS, com indicadores complementares de calendário, clima e telemetria local. O conjunto utiliza um layout em grade do tipo **bento**, pensado para execução em painéis embutidos, como o PhoneBox.
