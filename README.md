@@ -11,6 +11,10 @@ Repositório para registrar alterações de código dos arquivos HTML personaliz
 
 O widget combina um relógio em matriz de pontos, inspirado na identidade visual Ndot da Nothing OS, com indicadores complementares de calendário, clima e telemetria local. O conjunto utiliza um layout em grade do tipo **bento**, pensado para execução em painéis embutidos, como o PhoneBox.
 
+#### Demonstração
+
+![Demonstração do Relógio & Bento Dashboard com relógio em matriz de pontos, calendário, clima e estado de conectividade](./clock-demo.png)
+
 #### O que o painel apresenta
 
 - **Relógio:** horas e minutos em pontos circulares, acompanhados de segundos na vertical.
@@ -38,5 +42,3 @@ O widget combina um relógio em matriz de pontos, inspirado na identidade visual
 | Bordas | `#262626` |
 | Progresso e estado online | `#1ed760` |
 | Destaques na demonstração | `#f38020` |
-
-<!-- Demonstração do card-time: inserir a captura original quando o arquivo estiver disponível. -->
