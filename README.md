@@ -25,20 +25,16 @@ O widget combina um relógio em matriz de pontos, inspirado na identidade visual
 
 #### Arquitetura e apresentação
 
-| Elemento | Descrição |
-| --- | --- |
-| Grade e superfície | Layout bento sobre fundo escuro, com cartões de borda sutil e cantos arredondados responsivos definidos com `clamp()`. |
-| Horas e minutos | Matriz vetorial customizada de 5 × 7 pontos circulares por dígito, com separador de dois-pontos. |
-| Segundos | Tipografia JetBrains Mono com `tabular-nums` e orientação vertical por meio de `writing-mode: vertical-rl`. |
-| Renderização | O SVG `#dot-clock` é redesenhado apenas quando a string do horário ou o estado de visibilidade dos dois-pontos (`colonVisible`) muda, evitando redesenhos desnecessários a cada quadro. |
-| Progresso diário | Barra na base do relógio, dividida em três segmentos de oito horas, com preenchimento verde e indicador acumulado de 0% a 100%. |
+- **Grade e superfície:** Layout bento sobre fundo escuro, com cartões de borda sutil e cantos arredondados responsivos definidos com `clamp()`.
+- **Horas e minutos:** Matriz vetorial customizada de 5 × 7 pontos circulares por dígito, com separador de dois-pontos.
+- **Segundos:** Tipografia JetBrains Mono com `tabular-nums` e orientação vertical por meio de `writing-mode: vertical-rl`.
+- **Renderização:** O SVG `#dot-clock` é redesenhado apenas quando a string do horário ou o estado de visibilidade dos dois-pontos (`colonVisible`) muda, evitando redesenhos desnecessários a cada quadro.
+- **Progresso diário:** Barra na base do relógio, dividida em três segmentos de oito horas, com preenchimento verde e indicador acumulado de 0% a 100%.
 
 #### Paleta de cores
 
-| Aplicação | Cor |
-| --- | --- |
-| Fundo | `#0d0d0d` |
-| Superfície dos cartões | `#161616` |
-| Bordas | `#262626` |
-| Progresso e estado online | `#1ed760` |
-| Destaques na demonstração | `#f38020` |
+- **Fundo:** `#0d0d0d`
+- **Superfície dos cartões:** `#161616`
+- **Bordas:** `#262626`
+- **Progresso e estado online:** `#1ed760`
+- **Destaques na demonstração:** `#f38020`
