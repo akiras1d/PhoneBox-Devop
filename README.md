@@ -54,7 +54,7 @@ O widget exibe no painel embutido informações da conta GitHub, repositórios, 
 
 #### Configuração da integração
 
-Consulte o [documento de configuração das integrações de API](./api-integrations.md) para configurar GitHub, Cloudflare e Spotify.
+Consulte o [documento de configuração das integrações de API](./SETTINGS.md) para configurar GitHub, Cloudflare e Spotify.
 
 
 ### Sessões da Cloudflare
@@ -71,4 +71,4 @@ O widget centraliza no painel embutido o acompanhamento de sessões, acessos, ro
 
 #### Configuração da integração
 
-Consulte o [documento de configuração das integrações de API](./api-integrations.md) para configurar GitHub, Cloudflare e Spotify.
+Consulte o [documento de configuração das integrações de API](./SETTINGS.md) para configurar GitHub, Cloudflare e Spotify.
