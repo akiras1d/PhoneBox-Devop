@@ -52,12 +52,10 @@ O widget exibe no painel embutido informações da conta GitHub, repositórios, 
 
 ![Demonstração do widget de sessão do GitHub](./github-session.png)
 
-#### Credenciais e autenticação
+#### Configuração da integração
 
-- **Token de acesso:** necessário para autenticar requisições à API do GitHub. Podem ser usados fine-grained personal access tokens ou Classic PAT com os escopos mínimos de leitura necessários para perfil, repositórios ou workflows. A autenticação também ajuda a evitar os limites mais restritos de requisições anônimas e permite acesso a recursos privados conforme as permissões concedidas.
-- **Identificador da conta (Account ID):** vincula a consulta ou o contexto da sessão ao usuário ou à organização corretos. A integração pode esperar o ID numérico ou o slug da conta/organização.
-- **Segredos de aplicação:** necessários quando as consultas passam por um backend, proxy ou fluxo OAuth/webhook. Segredos de cliente, signing secrets e variáveis de ambiente protegem o token e evitam expor credenciais no HTML ou JavaScript enviado ao navegador ou WebView.
-- **Gestão segura:** tokens, identificadores de conta e segredos não devem ser fixados no código-fonte público ou compartilhado. Armazene-os em variáveis de ambiente, cofres locais ou na camada de servidor/túnel que fornece os dados ao widget.
+Consulte o [documento de configuração das integrações de API](./api-integrations.md) para configurar GitHub, Cloudflare e Spotify.
+
 
 ### Sessões da Cloudflare
 
@@ -71,9 +69,6 @@ O widget centraliza no painel embutido o acompanhamento de sessões, acessos, ro
 
 ![Demonstração do widget de sessões da Cloudflare](./cloudflare-session.png)
 
-#### Credenciais e autenticação
+#### Configuração da integração
 
-- **Token de API:** autentica as requisições à API da Cloudflare. Recomenda-se um API Token com permissões granulares e limitadas às operações de leitura exigidas pelo widget, como dados de conta, zonas, acessos ou sessões, evitando chaves globais com permissões amplas.
-- **Identificador da conta (Account ID):** direciona as consultas à conta ou organização monitorada, especialmente nos endpoints de conta, e distingue essa conta de outras vinculadas ao mesmo usuário.
-- **Segredos de integração:** necessários quando a comunicação passa por um backend, Worker, proxy local ou fluxo de autenticação e assinatura. Client Secrets, Signing Secrets e variáveis de ambiente ajudam a proteger as chaves e a evitar sua exposição no HTML ou JavaScript executado no navegador ou WebView.
-- **Isolamento e boas práticas:** tokens, identificadores de conta e segredos não devem ser embutidos nos arquivos front-end compartilhados. Armazene as credenciais em variáveis de ambiente, cofres locais ou na camada intermediária que fornece os dados ao widget.
+Consulte o [documento de configuração das integrações de API](./api-integrations.md) para configurar GitHub, Cloudflare e Spotify.
