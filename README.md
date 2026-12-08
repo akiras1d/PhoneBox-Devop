@@ -43,6 +43,7 @@ O widget combina um relógio em matriz de pontos, inspirado na identidade visual
 ### Sessão do GitHub
 
 **Identificador:** `github-session`  
+**Código:** [github-session.html](./github-session.html)  
 **Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API do GitHub.
 
 O widget exibe no painel embutido informações da conta GitHub, repositórios, eventos recentes ou atividade de desenvolvimento. Mantém a identidade visual escura do painel, com cartões de bordas sutis e tipografia monoespaçada.
@@ -61,6 +62,7 @@ O widget exibe no painel embutido informações da conta GitHub, repositórios, 
 ### Sessões da Cloudflare
 
 **Identificador:** `cloudflare-session`  
+**Código:** [cloudflare-session.html](./cloudflare-session.html)  
 **Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API da Cloudflare.
 
 O widget centraliza no painel embutido o acompanhamento de sessões, acessos, rotas ou métricas operacionais da conta Cloudflare. A apresentação mantém a estética escura de alto contraste, com bordas discretas e informações organizadas em blocos compactos para facilitar a leitura.
