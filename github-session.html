@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: #121212;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Cabeçalho estilo GitHub harmônico com Cloudflare */
+  .gh-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, #1d222b 0%, #121212 100%);
+    border-bottom: 1px solid #282828;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .gh-header:active { background: #242a35; }
+
+  .gh-brand { display: flex; align-items: center; gap: 8px; }
+  .gh-icon {
+    width: 15px;
+    height: 15px;
+    fill: #ffffff;
+  }
+  .gh-title { font-size: 13px; font-weight: 700; letter-spacing: 0.4px; }
+
+  .sync-box { display: flex; align-items: center; gap: 5px; }
+  .gh-sub {
+    font-size: 10px;
+    color: #b3b3b3;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .refresh-icon {
+    width: 12px;
+    height: 12px;
+    fill: #b3b3b3;
+    transition: transform 0.4s ease;
+  }
+  .spinning { animation: spin 0.7s linear infinite; fill: #58a6ff; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+
+  /* Lista com Scroll Isolado */
+  .items-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px 28px 10px;
+    scroll-behavior: smooth;
+  }
+  .items-container::-webkit-scrollbar { width: 4px; }
+  .items-container::-webkit-scrollbar-thumb { background: #3e3e3e; border-radius: 4px; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b949e;
+    margin: 6px 4px;
+  }
+
+  /* Scroll Reveal */
+  .reveal-item {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.15s ease,
+                border-color 0.15s ease;
+    will-change: opacity, transform;
+  }
+  .reveal-item.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+
+  /* Cartões Interativos */
+  .gh-card {
+    background: #181818;
+    border: 1px solid #262626;
+    border-radius: 7px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .gh-card:active {
+    background: #222222;
+    border-color: #3a3a3a;
+    transform: scale(0.985);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .repo-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Badges */
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .badge.public { background: rgba(88, 166, 255, 0.15); color: #58a6ff; }
+  .badge.private { background: rgba(163, 113, 247, 0.16); color: #bc8cff; }
+  .badge.commit { background: rgba(30, 215, 96, 0.15); color: #1ed760; font-family: monospace; }
+
+  .commit-msg {
+    font-size: 11px;
+    color: #b3b3b3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: #7d8590;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .branch-tag {
+    background: #222222;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: monospace;
+    color: #a7a7a7;
+  }
+
+  /* Ações Rápidas */
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .action-btn {
+    background: #242424;
+    border: 1px solid #323232;
+    color: #d0d7de;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .action-btn:active { background: #363636; transform: scale(0.95); }
+
+  .status-msg {
+    text-align: center;
+    font-size: 12px;
+    color: #8b949e;
+    padding: 20px 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(40px);
+    background: #282828;
+    border: 1px solid #3e3e3e;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    white-space: nowrap;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+  <div class="gh-header" onclick="fetchGitHub(true)">
+    <div class="gh-brand">
+      <svg class="gh-icon" viewBox="0 0 16 16">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      <div class="gh-title">GitHub</div>
+    </div>
+    <div class="sync-box">
+      <div class="gh-sub" id="last-sync">Sincronizando...</div>
+      <svg class="refresh-icon" id="refresh-icon" viewBox="0 0 24 24">
+        <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="items-container" id="gh-list">
+    <div class="status-msg">Conectando ao proxy local...</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const PROXY_URL = "http://127.0.0.1:8787";
+let lastPayloadHash = "";
+let revealObserver = null;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+async function openInPC(url, label) {
+  if (!url) return;
+  showToast(`Abrindo ${label} no PC...`);
+  try {
+    await fetch(`${PROXY_URL}/open?url=${encodeURIComponent(url)}`);
+  } catch (e) {
+    showToast("Proxy offline no PC");
+  }
+}
+
+function initScrollReveal() {
+  const container = document.getElementById("gh-list");
+  if (revealObserver) revealObserver.disconnect();
+
+  revealObserver = new IntersectionObserver((entries) => {
+    let visibleBatch = 0;
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        el.style.transitionDelay = `${visibleBatch * 45}ms`;
+        el.classList.add("is-visible");
+        visibleBatch++;
+        revealObserver.unobserve(el);
+      }
+    });
+  }, { root: container, threshold: 0.08 });
+
+  container.querySelectorAll(".reveal-item").forEach((item) => revealObserver.observe(item));
+}
+
+function timeAgo(isoString) {
+  if (!isoString) return "";
+  const diffSec = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000);
+  if (diffSec < 60) return `há ${diffSec}s`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `há ${diffMin}m`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `há ${diffHr}h`;
+  return `há ${Math.floor(diffHr / 24)}d`;
+}
+
+function escapeHtml(str) {
+  return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+async function fetchGitHub(manual = false) {
+  const list = document.getElementById("gh-list");
+  const syncLabel = document.getElementById("last-sync");
+  const icon = document.getElementById("refresh-icon");
+
+  if (manual) {
+    icon.classList.add("spinning");
+    showToast("Sincronizando...");
+  }
+
+  try {
+    const res = await fetch(`${PROXY_URL}/github`);
+    if (!res.ok) throw new Error("Erro HTTP");
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    let html = "";
+
+    // 1. Últimos Commits
+    const commits = data.commits || [];
+    if (commits.length > 0) {
+      html += `<div class="section-label reveal-item">Últimos Commits</div>`;
+      commits.forEach(c => {
+        const shortRepo = c.repo.split("/").pop();
+        const commitUrl = `https://github.com/${c.repo}/commit/${c.fullSha}`;
+
+        html += `
+          <div class="gh-card reveal-item" onclick="openInPC('${commitUrl}', 'Commit ${c.sha}')">
+            <div class="card-top">
+              <div class="repo-name">${escapeHtml(shortRepo)}</div>
+              <div class="badge commit">${c.sha}</div>
+            </div>
+            <div class="commit-msg">${escapeHtml(c.message)}</div>
+            <div class="card-footer">
+              <div class="card-meta">
+                <span><span class="branch-tag">${escapeHtml(c.branch)}</span></span>
+                <span>• ${timeAgo(c.date)}</span>
+              </div>
+              <div class="card-actions">
+                <button class="action-btn" onclick="event.stopPropagation(); openInPC('${commitUrl}', 'Diff')">Diff</button>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    // 2. Repositórios Recentes
+    const repos = data.repos || [];
+    if (repos.length > 0) {
+      html += `<div class="section-label reveal-item">Repositórios</div>`;
+      repos.forEach(r => {
+        const repoUrl = r.html_url;
+        const commitsUrl = `${r.html_url}/commits/${r.default_branch}`;
+        const actionsUrl = `${r.html_url}/actions`;
+        const visCls = r.private ? "private" : "public";
+        const visLabel = r.private ? "Privado" : "Público";
+        const lang = r.language ? ` • ${r.language}` : "";
+
+        html += `
+          <div class="gh-card reveal-item" onclick="openInPC('${repoUrl}', '${escapeHtml(r.name)}')">
+            <div class="card-top">
+              <div class="repo-name">${escapeHtml(r.name)}</div>
+              <div class="badge ${visCls}">${visLabel}</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-meta">
+                <span><span class="branch-tag">${escapeHtml(r.default_branch)}</span>${lang} • ${timeAgo(r.pushed_at)}</span>
+              </div>
+              <div class="card-actions">
+                <button class="action-btn" onclick="event.stopPropagation(); openInPC('${commitsUrl}', 'Commits')">Commits</button>
+                <button class="action-btn" onclick="event.stopPropagation(); openInPC('${actionsUrl}', 'Actions')">Actions</button>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    if (!html) {
+      html = `<div class="status-msg">Nenhum repositório ou commit recente encontrado.</div>`;
+    }
+
+    const currentHash = JSON.stringify({ commits, repos: repos.map(r => r.pushed_at + r.id) });
+    if (currentHash !== lastPayloadHash) {
+      lastPayloadHash = currentHash;
+      list.innerHTML = html;
+      initScrollReveal();
+    }
+
+    const now = new Date();
+    syncLabel.textContent = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  } catch (e) {
+    lastPayloadHash = "";
+    syncLabel.textContent = "Offline";
+    list.innerHTML = `<div class="status-msg">Aguardando proxy local (porta 8787)...</div>`;
+  } finally {
+    setTimeout(() => icon.classList.remove("spinning"), 400);
+  }
+}
+
+fetchGitHub(false);
+setInterval(() => fetchGitHub(false), 15000);
+</script>
+</body>
+</html>
