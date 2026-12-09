@@ -87,7 +87,7 @@ O arquivo `cloudflare-session.html` busca os projetos do Cloudflare Pages e os W
 
 ### 2. Salvar o proxy PowerShell
 
-No Windows, crie uma pasta, por exemplo `C:\PhoneBoxScripts\`, e baixe o [script `cf-proxy.ps1`](./cf-proxy.ps1) e salve-o como `cf-proxy.ps1`, preenchendo os marcadores de Account ID, API Token da Cloudflare e token do GitHub apenas no computador local:
+No Windows, crie uma pasta, por exemplo `C:\PhoneBoxScripts\`, e baixe o [script `cf-proxy.ps1`](./scripts/powershell/cf-proxy.ps1) e salve-o como `cf-proxy.ps1`, preenchendo os marcadores de Account ID, API Token da Cloudflare e token do GitHub apenas no computador local:
 
 ```powershell
 $accountId = "COLE_SEU_ACCOUNT_ID_AQUI"
@@ -230,7 +230,7 @@ O proxy mantém o API Token e o Account ID no arquivo local do computador, mas p
 
 ## GitHub
 
-O widget `github-session.html` não chama a API do GitHub diretamente: ele consulta a rota `/github` do [proxy `cf-proxy.ps1`](./cf-proxy.ps1), que busca o perfil, os repositórios recentes e commits. O proxy já inclui essa rota; preencha o token GitHub no marcador `$githubToken` no próprio arquivo local do computador e reinicie o processo do proxy depois de salvar.
+O widget `github-session.html` não chama a API do GitHub diretamente: ele consulta a rota `/github` do [proxy `cf-proxy.ps1`](./scripts/powershell/cf-proxy.ps1), que busca o perfil, os repositórios recentes e commits. O proxy já inclui essa rota; preencha o token GitHub no marcador `$githubToken` no próprio arquivo local do computador e reinicie o processo do proxy depois de salvar.
 
 ### 1. Criar um Personal Access Token
 

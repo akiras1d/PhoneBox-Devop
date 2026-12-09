@@ -2,12 +2,18 @@
 
 Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abaixo descreve o que o código atual faz, suas configurações e os pré-requisitos para executá-lo.
 
+## Organização dos arquivos
+
+- `widgets/html/`: código HTML dos widgets.
+- `scripts/powershell/`: scripts auxiliares para Windows e ADB.
+- `assets/images/`: capturas de demonstração dos widgets.
+
 ## Widgets
 
 ### Relógio & Bento Dashboard
 
 **Identificador:** `card-time`  
-**Código:** [card-time.html](./card-time.html)  
+**Código:** [card-time.html](./widgets/html/card-time.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript, SVG, Open-Meteo.
 
 #### Funcionalidades
@@ -39,12 +45,12 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 #### Demonstração
 
-![Demonstração do Relógio & Bento Dashboard](./clock-demo.png)
+![Demonstração do Relógio & Bento Dashboard](./assets/images/clock-demo.png)
 
 ### Sessão do GitHub
 
 **Identificador:** `github-session`  
-**Código:** [github-session.html](./github-session.html)  
+**Código:** [github-session.html](./widgets/html/github-session.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript, GitHub REST API via proxy local.
 
 #### Funcionalidades
@@ -58,7 +64,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 #### Configurações utilizadas
 
-- O HTML consulta `http://127.0.0.1:8787/github`; ele não guarda token GitHub. A rota usa o token configurado como `$githubToken` no [cf-proxy.ps1](./cf-proxy.ps1).
+- O HTML consulta `http://127.0.0.1:8787/github`; ele não guarda token GitHub. A rota usa o token configurado como `$githubToken` no [cf-proxy.ps1](./scripts/powershell/cf-proxy.ps1).
 - O proxy consulta `/user`, até seis repositórios ordenados por atividade recente e até dois commits de cada um dos três primeiros repositórios.
 - A função de abrir páginas depende da rota local `/open` no proxy.
 - Os passos para gerar o token e ativar o proxy/túnel estão em [SETTINGS.md](./SETTINGS.md).
@@ -78,13 +84,13 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 #### Demonstração
 
-![Demonstração do widget de sessão do GitHub](./github-session.png)
+![Demonstração do widget de sessão do GitHub](./assets/images/github-session.png)
 
 ### Sessões da Cloudflare
 
 **Identificador:** `cloudflare-session`  
-**Código:** [cloudflare-session.html](./cloudflare-session.html)  
-**Proxy:** [cf-proxy.ps1](./cf-proxy.ps1)  
+**Código:** [cloudflare-session.html](./widgets/html/cloudflare-session.html)  
+**Proxy:** [cf-proxy.ps1](./scripts/powershell/cf-proxy.ps1)  
 **Tecnologias:** HTML5, CSS3, JavaScript e Cloudflare API via proxy local.
 
 #### Funcionalidades
@@ -100,7 +106,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 #### Configurações utilizadas
 
 - O HTML consulta `http://127.0.0.1:8787/` para receber os projetos Pages, Workers e Account ID.
-- O [cf-proxy.ps1](./cf-proxy.ps1) usa `$accountId` e `$apiToken` configurados localmente. A rota `/retry` executa a ação de Rebuild.
+- O [cf-proxy.ps1](./scripts/powershell/cf-proxy.ps1) usa `$accountId` e `$apiToken` configurados localmente. A rota `/retry` executa a ação de Rebuild.
 - O proxy precisa ter permissões de leitura para listar Pages e Workers. O Rebuild também exige escrita no Cloudflare Pages.
 - O passo a passo para token, proxy PowerShell e túnel ADB está em [SETTINGS.md](./SETTINGS.md).
 
@@ -120,12 +126,12 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 #### Demonstração
 
-![Demonstração do widget de sessões da Cloudflare](./cloudflare-session.png)
+![Demonstração do widget de sessões da Cloudflare](./assets/images/cloudflare-session.png)
 
 ### Playlist do Spotify
 
 **Identificador:** `playlist-spotify-widget`  
-**Código:** [playlist-spotify-widget.html](./playlist-spotify-widget.html)  
+**Código:** [playlist-spotify-widget.html](./widgets/html/playlist-spotify-widget.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript e Spotify Web API.
 
 #### Funcionalidades
@@ -155,10 +161,14 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 - Uma sessão Spotify ativa em um dispositivo de reprodução. Os endpoints de controle podem exigir Spotify Premium e disponibilidade de dispositivo ativo, conforme as regras atuais da API.
 - As credenciais são usadas no próprio JavaScript do widget e podem ser inspecionadas por quem tem acesso ao HTML/WebView. Não compartilhe a cópia configurada; para uso compartilhado, a renovação de token deve ficar num backend seguro.
 
+#### Demonstração
+
+![Demonstração do widget de playlist do Spotify](./assets/images/playlist.png)
+
 ### Letras do Spotify
 
 **Identificador:** `lyrics-spotify-widget`  
-**Código:** [lyrics-spotify-widget.html](./lyrics-spotify-widget.html)  
+**Código:** [lyrics-spotify-widget.html](./widgets/html/lyrics-spotify-widget.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript, Spotify Web API e LRCLIB.
 
 #### Funcionalidades
@@ -188,6 +198,10 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 - Reprodução Spotify ativa para detectar faixa e sincronizar os trechos; a função de seek depende de controle de reprodução permitido pela API.
 - Letras dependem de existir uma correspondência no LRCLIB; algumas faixas podem não ter letras sincronizadas ou podem não ser encontradas.
 - As credenciais ficam no JavaScript do widget e podem ser inspecionadas por quem tem acesso ao HTML/WebView. Não compartilhe a cópia configurada; para uso compartilhado, mova a renovação do token para um backend seguro.
+
+#### Demonstração
+
+![Demonstração do widget de letras do Spotify](./assets/images/lyrics.png)
 
 ## Configuração das integrações
 
