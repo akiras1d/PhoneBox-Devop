@@ -20,6 +20,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 #### Configurações utilizadas
 
+- O fundo da página é transparente; a moldura do Bento e os cartões usam superfícies escuras translúcidas, bordas claras discretas e desfoque de fundo para acompanhar o visual dos outros painéis. A transparência depende de o contêiner/WebView do PhoneBox permitir mostrar o fundo atrás do HTML.
 - A localidade do relógio e calendário vem do relógio do dispositivo que executa o widget.
 - O local do clima está definido no código como Valparaíso, SP (latitude `-21.2267`, longitude `-50.8675`).
 - O indicador de conexão verifica `127.0.0.1:8787`; para o PhoneBox no celular, o endereço depende de um proxy local ativo e do túnel ADB descritos em [SETTINGS.md](./SETTINGS.md).
