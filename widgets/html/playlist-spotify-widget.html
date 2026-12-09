@@ -350,10 +350,18 @@ function showSpotifyError(message) {
   list.firstElementChild.textContent = message;
 }
 
+function spotifyHttpError(res, action) {
+  if (res.status === 429) {
+    const retryAfter = res.headers.get("Retry-After");
+    return `Limite de requisições Spotify (429). Aguarde ${retryAfter ? retryAfter + " s" : "um pouco"}.`;
+  }
+  return `${action} HTTP ${res.status}`;
+}
+
 async function updateState() {
   try {
     const res = await apiFetch("https://api.spotify.com/v1/me/player?additional_types=track,episode");
-    if (!res.ok && res.status !== 204) throw new Error(`API de reprodução HTTP ${res.status}`);
+    if (!res.ok && res.status !== 204) throw new Error(spotifyHttpError(res, "API de reprodução"));
     if (res.status === 204) {
       if (currentTrackId !== "idle") showPulse("", "idle");
       return;
@@ -402,7 +410,7 @@ async function updateState() {
 
 refreshAccessToken().then(() => {
   updateState();
-  setInterval(updateState, 3000);
+  setInterval(updateState, 10000);
   setInterval(refreshAccessToken, 3000000);
 }).catch(e => showSpotifyError(`Falha na autenticação Spotify: ${e.message || "verifique a conexão"}`));
 </script>
