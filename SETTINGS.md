@@ -87,7 +87,7 @@ O arquivo `cloudflare-session.html` busca os projetos do Cloudflare Pages e os W
 
 ### 2. Salvar o proxy PowerShell
 
-No Windows, crie uma pasta, por exemplo `C:\PhoneBoxScripts\`, e salve o conteúdo abaixo como `cf-proxy.ps1`, substituindo as duas credenciais apenas no computador local:
+No Windows, crie uma pasta, por exemplo `C:\PhoneBoxScripts\`, e baixe o [script `cf-proxy.ps1`](./cf-proxy.ps1) e salve-o como `cf-proxy.ps1`, preenchendo os marcadores de Account ID, API Token da Cloudflare e token do GitHub apenas no computador local:
 
 ```powershell
 $accountId = "COLE_SEU_ACCOUNT_ID_AQUI"
@@ -179,6 +179,8 @@ while ($listener.IsListening) {
     $response.Close()
 }
 ```
+
+**Importante:** o arquivo versionado contém apenas marcadores. Nunca faça commit de credenciais reais. O script consulta as APIs Cloudflare e GitHub e deve ser mantido privado no computador que executa o PhoneBox.
 
 Execute o proxy no PowerShell, ajustando para o caminho onde salvou o arquivo:
 
