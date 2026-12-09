@@ -68,6 +68,164 @@ Faça isso em cada widget Spotify que for usar e cole o HTML configurado no camp
 
 **Atenção à segurança:** estes widgets fazem a troca do refresh token diretamente no JavaScript do navegador/WebView. Assim, o Client Secret e o refresh token ficam acessíveis a quem puder inspecionar o código do widget ou o armazenamento do agente. Use apenas em um ambiente pessoal e confiável, não publique nem compartilhe uma cópia preenchida e revogue/renove as credenciais se forem expostas. Para uso compartilhado ou por terceiros, mova a renovação do token para um backend seguro e não inclua o Client Secret no HTML.
 
-## GitHub e Cloudflare
+## Cloudflare
 
-As seções de integração desses serviços serão documentadas quando os procedimentos específicos de configuração forem adicionados.
+O arquivo `cloudflare-session.html` busca os projetos do Cloudflare Pages e os Workers da conta por meio de um proxy PowerShell local. O proxy também oferece uma ação para tentar novamente um deployment e uma rota para abrir URLs no computador.
+
+### 1. Criar um API Token e obter o Account ID
+
+1. Acesse o [perfil da Cloudflare: API Tokens](https://dash.cloudflare.com/profile/api-tokens) e entre na conta correta.
+2. Selecione **Create Token** e, ao final da lista de modelos, escolha **Create Custom Token**.
+3. Dê um nome, por exemplo `PhoneBox Monitor`.
+4. O procedimento fornecido pede estas permissões:
+   - **Account → Cloudflare Pages → Read & Write**
+   - **Account → Workers Scripts → Read & Write**
+5. Crie o token e copie-o imediatamente.
+6. No painel da conta, copie o **Account ID**, que também aparece na URL como `dash.cloudflare.com/SEU_ACCOUNT_ID/...`.
+
+**Permissões:** o proxy faz consultas de leitura, mas também implementa uma ação de retry de deployment. Essa ação exige escrita. Se não for usar retry, reduza as permissões para leitura sempre que a API da Cloudflare permitir, e remova/desative a rota de retry do proxy. Use um token dedicado e revogue-o quando não precisar mais.
+
+### 2. Salvar o proxy PowerShell
+
+No Windows, crie uma pasta, por exemplo `C:\PhoneBoxScripts\`, e salve o conteúdo abaixo como `cf-proxy.ps1`, substituindo as duas credenciais apenas no computador local:
+
+```powershell
+$accountId = "COLE_SEU_ACCOUNT_ID_AQUI"
+$apiToken  = "COLE_SEU_API_TOKEN_AQUI"
+
+# Localiza o adb.exe do PhoneBox para manter o túnel USB ativo
+$adbObj = Get-ChildItem "$env:LOCALAPPDATA\PhoneBox" -Recurse -Filter "adb.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+$adbPath = if ($adbObj) { $adbObj.FullName } else { "adb" }
+
+function Sync-AdbTunnel {
+    try { & $adbPath reverse tcp:8787 tcp:8787 2>$null | Out-Null } catch {}
+}
+
+Sync-AdbTunnel
+
+$listener = New-Object System.Net.HttpListener
+$listener.Prefixes.Add("http://127.0.0.1:8787/")
+$listener.Start()
+
+$headers = @{
+    "Authorization" = "Bearer $apiToken"
+    "Content-Type"  = "application/json"
+}
+
+$lastAdbCheck = Get-Date
+
+while ($listener.IsListening) {
+    if (((Get-Date) - $lastAdbCheck).TotalSeconds -ge 30) {
+        Sync-AdbTunnel
+        $lastAdbCheck = Get-Date
+    }
+
+    $context  = $listener.GetContext()
+    $request  = $context.Request
+    $response = $context.Response
+
+    $response.Headers.Add("Access-Control-Allow-Origin", "*")
+    $response.Headers.Add("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+    $response.Headers.Add("Access-Control-Allow-Headers", "Content-Type")
+    $response.ContentType = "application/json; charset=utf-8"
+
+    if ($request.HttpMethod -eq "OPTIONS") {
+        $response.StatusCode = 204
+        $response.Close()
+        continue
+    }
+
+    $path = $request.Url.AbsolutePath
+
+    try {
+        if ($path -eq "/open") {
+            $targetUrl = $request.QueryString["url"]
+            if ($targetUrl -and $targetUrl -match "^https?://") {
+                Start-Process $targetUrl
+            }
+            $payload = '{"ok":true}'
+        }
+        elseif ($path -eq "/retry") {
+            $proj = $request.QueryString["project"]
+            $depId = $request.QueryString["deployment"]
+            $retryUri = "https://api.cloudflare.com/client/v4/accounts/$accountId/pages/projects/$proj/deployments/$depId/retry"
+            $retryRes = Invoke-RestMethod -Uri $retryUri -Headers $headers -Method Post
+            $payload = @{ ok = $true; result = $retryRes.result } | ConvertTo-Json -Depth 4 -Compress
+        }
+        else {
+            $pagesRes   = Invoke-RestMethod -Uri "https://api.cloudflare.com/client/v4/accounts/$accountId/pages/projects" -Headers $headers -Method Get
+            $workersRes = Invoke-RestMethod -Uri "https://api.cloudflare.com/client/v4/accounts/$accountId/workers/scripts" -Headers $headers -Method Get
+
+            $payload = @{
+                accountId = $accountId
+                pages     = $pagesRes.result
+                workers   = $workersRes.result
+            } | ConvertTo-Json -Depth 6 -Compress
+        }
+
+        $buffer = [System.Text.Encoding]::UTF8.GetBytes($payload)
+        $response.ContentLength64 = $buffer.Length
+        $response.OutputStream.Write($buffer, 0, $buffer.Length)
+    }
+    catch {
+        $errMsg = $_.Exception.Message -replace '"', '\"'
+        $err = "{`"error`":`"$errMsg`"}"
+        $buffer = [System.Text.Encoding]::UTF8.GetBytes($err)
+        $response.StatusCode = 500
+        $response.ContentLength64 = $buffer.Length
+        $response.OutputStream.Write($buffer, 0, $buffer.Length)
+    }
+
+    $response.Close()
+}
+```
+
+Execute o proxy no PowerShell, ajustando para o caminho onde salvou o arquivo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\PhoneBoxScripts\cf-proxy.ps1"
+```
+
+Para confirmar que está ativo, abra `http://127.0.0.1:8787/` no navegador do computador. Uma resposta JSON com `pages` e `workers` indica que o proxy consultou a API. Listas vazias podem ser válidas quando ainda não há projetos ou Workers na conta. Uma resposta `error` indica falha; confira as credenciais, permissões, Account ID e eventuais erros de execução no PowerShell.
+
+### 3. Conectar o PhoneBox pelo túnel USB
+
+Com o proxy em execução no Windows e o PhoneBox conectado por USB, crie o encaminhamento reverso para que o endereço local acessado pelo Android chegue à porta do computador:
+
+```powershell
+adb reverse tcp:8787 tcp:8787
+```
+
+Se `adb` não estiver no PATH, localize o executável incluído no PhoneBox:
+
+```powershell
+Get-ChildItem "$env:LOCALAPPDATA\PhoneBox" -Recurse -Filter adb.exe -ErrorAction SilentlyContinue
+```
+
+Use o caminho encontrado:
+
+```powershell
+& "$env:LOCALAPPDATA\PhoneBox\app\adb.exe" reverse tcp:8787 tcp:8787
+```
+
+O próprio proxy acima tenta manter o túnel ativo a cada 30 segundos. Se o widget mostrar que aguarda o script local, confirme que o processo PowerShell ainda está rodando, que o cabo USB está conectado e que `adb reverse` não retornou erro.
+
+Opcionalmente, crie um atalho na pasta de inicialização do Windows (`shell:startup`) apontando para:
+
+```text
+powershell.exe -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\PhoneBoxScripts\cf-proxy.ps1"
+```
+
+Teste primeiro com uma janela visível. Mantenha apenas uma instância do proxy. Para parar o servidor, feche a janela ou encerre o processo PowerShell que executa esse script.
+
+### 4. Instalar o widget
+
+Copie o conteúdo de `cloudflare-session.html` para o campo de widget HTML personalizado do PhoneBox. O proxy `cf-proxy.ps1` precisa estar rodando no computador para atualizar os dados e executar ações.
+
+### Segurança do proxy
+
+O proxy mantém o API Token e o Account ID no arquivo local do computador, mas permite CORS de qualquer origem (`Access-Control-Allow-Origin: *`) e não autentica as chamadas locais. Além disso, a rota `/open` abre uma URL fornecida pela requisição no computador e `/retry` aciona uma operação de escrita na conta. Portanto, execute-o apenas em uma máquina e ambiente confiáveis; não o exponha à rede. Uma página maliciosa aberta no computador pode tentar chamar serviços locais. Para uso compartilhado, restrinja as origens, valide os parâmetros e adicione autenticação; desative as rotas `/open` e `/retry` se não forem necessárias.
+
+## GitHub
+
+As instruções específicas do widget GitHub serão adicionadas quando o procedimento de configuração for fornecido.
