@@ -230,4 +230,30 @@ O proxy mantém o API Token e o Account ID no arquivo local do computador, mas p
 
 ## GitHub
 
-As instruções específicas do widget GitHub serão adicionadas quando o procedimento de configuração for fornecido.
+O widget `github-session.html` não chama a API do GitHub diretamente: ele consulta a rota `/github` do [proxy `cf-proxy.ps1`](./cf-proxy.ps1), que busca o perfil, os repositórios recentes e commits. O proxy já inclui essa rota; preencha o token GitHub no marcador `$githubToken` no próprio arquivo local do computador e reinicie o processo do proxy depois de salvar.
+
+### 1. Criar um Personal Access Token
+
+1. Acesse [GitHub: Personal Access Tokens](https://github.com/settings/tokens).
+2. O procedimento fornecido usa um **Classic token**, com a nota `PhoneBox Monitor`, e as permissões `read:user` e `repo`.
+3. Gere e copie o token uma única vez. O GitHub não mostrará novamente o valor completo.
+
+**Permissões e validade:** `repo` concede acesso amplo aos repositórios e inclui permissões de escrita nos tokens Classic. Use-o somente se o widget precisar listar repositórios privados. Para repositórios públicos, prefira não conceder acesso privado. Defina uma validade finita se disponível e faça rotação do token periodicamente; evite tokens sem expiração.
+
+### 2. Configurar o proxy
+
+No arquivo local `cf-proxy.ps1`, substitua:
+
+```powershell
+$githubToken = "COLE_SEU_GITHUB_TOKEN_AQUI"
+```
+
+pelo token recém-gerado. Não inclua o token em `github-session.html`, no README, nem em commits. Salve e reinicie o processo que executa o proxy para carregar a credencial.
+
+### 3. Conectar o widget
+
+Cole o conteúdo de `github-session.html` no campo de widget HTML personalizado do PhoneBox. O proxy precisa estar rodando no computador e o túnel ADB na porta 8787 deve estar ativo para o widget, especialmente no celular, conseguir acessá-lo. Consulte a seção Cloudflare acima para executar o proxy e configurar o túnel.
+
+A rota `/github` retorna o usuário autenticado, até seis repositórios recentes e commits recentes dos três primeiros repositórios. O widget atualiza as informações periodicamente. Se aparecer como offline ou aguardando o proxy, confira se o PowerShell está rodando, se o token não expirou e se o túnel USB está conectado.
+
+**Segurança:** o token fica no proxy local e tem acesso à conta conforme as permissões concedidas. O proxy também permite chamadas CORS de qualquer origem e não autentica clientes locais; execute-o apenas em computador confiável, não o exponha à rede e revogue o token se houver suspeita de exposição.
