@@ -174,7 +174,6 @@ let accessToken = "";
 let currentTrackId = "";
 
 let spotifyRetryAt = 0;
-let spotifyRateLimitCount = 0;
 
 function getRateLimitMessage() {
   const seconds = Math.max(0, Math.ceil((spotifyRetryAt - Date.now()) / 1000));
@@ -355,11 +354,10 @@ function showPlaybackStatus(message) {
 function spotifyHttpError(res, action) {
   if (res.status === 429) {
     const retryAfter = Number(res.headers.get("Retry-After"));
-    const fallbackMs = Math.min(60000 * Math.pow(2, spotifyRateLimitCount), 15 * 60 * 1000);
-    const waitMs = (Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : fallbackMs)
-      + (retryAfter > 0 ? 0 : Math.floor(Math.random() * 10000));
+    const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
+      ? retryAfter * 1000
+      : 5 * 60 * 1000;
     spotifyRetryAt = Date.now() + waitMs;
-    spotifyRateLimitCount = Math.min(spotifyRateLimitCount + 1, 5);
     return getRateLimitMessage();
   }
   return `${action} HTTP ${res.status}`;
@@ -374,7 +372,7 @@ async function syncPlayback() {
     const res = await apiFetch("https://api.spotify.com/v1/me/player/currently-playing");
     if (res.status === 204) {
       spotifyRetryAt = 0;
-      spotifyRateLimitCount = 0;
+
       currentTrackId = "";
       parsedLyrics = [];
       showPlaybackStatus("Aguardando reprodução...");
@@ -382,7 +380,7 @@ async function syncPlayback() {
     }
     if (!res.ok) throw new Error(spotifyHttpError(res, "API de reprodução"));
     spotifyRetryAt = 0;
-    spotifyRateLimitCount = 0;
+
     const data = await res.json();
     if (!data.item) {
       showPlaybackStatus("Aguardando reprodução...");
