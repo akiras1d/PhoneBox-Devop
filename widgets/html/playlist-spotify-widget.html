@@ -252,17 +252,17 @@ function setCoverTheme(imageUrl) {
 
 
 async function refreshAccessToken() {
-  try {
-    const res = await fetch("https://accounts.spotify.com/api/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", "Authorization": "Basic " + btoa(CLIENT_ID + ":" + CLIENT_SECRET) },
-      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: REFRESH_TOKEN })
-    });
-    const data = await res.json();
-    if (data.access_token) { accessToken = data.access_token; return true; }
-    document.getElementById("ctx-title").textContent = "Erro de Token";
-  } catch (e) { document.getElementById("ctx-title").textContent = "Sem conexão"; }
-  return false;
+  const res = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "Authorization": "Basic " + btoa(CLIENT_ID + ":" + CLIENT_SECRET) },
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: REFRESH_TOKEN })
+  });
+  const data = await res.json();
+  if (!res.ok || !data.access_token) {
+    throw new Error(data.error_description || data.error || `renovação do token HTTP ${res.status}`);
+  }
+  accessToken = data.access_token;
+  return true;
 }
 
 async function apiFetch(url, opts = {}) {
@@ -339,9 +339,21 @@ function renderTracks(activeId, contextUri) {
   if (el && container) container.scrollTo({ top: Math.max(0, el.offsetTop - container.offsetTop - container.clientHeight/2 + el.clientHeight/2), behavior: "smooth" });
 }
 
+function showSpotifyError(message) {
+  const header = document.getElementById("playlist-header");
+  header.style.display = "flex";
+  document.getElementById("ctx-type").textContent = "Spotify";
+  document.getElementById("ctx-title").textContent = message;
+  const list = document.getElementById("tracks-list");
+  list.classList.remove("pulse-state");
+  list.innerHTML = '<div class="status-msg"></div>';
+  list.firstElementChild.textContent = message;
+}
+
 async function updateState() {
   try {
     const res = await apiFetch("https://api.spotify.com/v1/me/player?additional_types=track,episode");
+    if (!res.ok && res.status !== 204) throw new Error(`API de reprodução HTTP ${res.status}`);
     if (res.status === 204) {
       if (currentTrackId !== "idle") showPulse("", "idle");
       return;
@@ -383,10 +395,16 @@ async function updateState() {
       setCoverTheme(coverUrl);
       renderTracks(trackId, contextUri);
     }
-  } catch (e) {}
+  } catch (e) {
+    showSpotifyError(`Falha no Spotify: ${e.message || "erro de conexão"}`);
+  }
 }
 
-refreshAccessToken().then(ok => { if (ok) { updateState(); setInterval(updateState, 3000); setInterval(refreshAccessToken, 3000000); } });
+refreshAccessToken().then(() => {
+  updateState();
+  setInterval(updateState, 3000);
+  setInterval(refreshAccessToken, 3000000);
+}).catch(e => showSpotifyError(`Falha na autenticação Spotify: ${e.message || "verifique a conexão"}`));
 </script>
 </body>
 </html>
