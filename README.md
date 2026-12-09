@@ -140,7 +140,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 - Em faixas fora de uma playlist, oculta a playlist anterior e mostra somente o logo do Spotify com animação pulse; o fundo desfocado e a cor do pulso acompanham a capa da faixa atual, como no widget de letras.
 - Mostra número/estado da faixa, título, artista, duração e miniatura na visualização da playlist.
 - Tocar em uma faixa inicia sua reprodução dentro da playlist.
-- Consulta o estado de reprodução a cada 10 segundos e renova o access token periodicamente.
+- Consulta o estado de reprodução a cada 10 segundos e renova o access token periodicamente. Em respostas HTTP 429, pausa as consultas e aplica espera progressiva antes de tentar novamente.
 
 #### Configurações utilizadas
 
@@ -177,7 +177,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 - Exibe letras sincronizadas quando disponíveis; marca o trecho atual e os anteriores e rola automaticamente para acompanhar a música.
 - Se houver apenas letra simples, exibe o texto sem sincronização.
 - Tocar em uma linha sincronizada busca a reprodução para o tempo correspondente da música.
-- Atualiza o estado de reprodução a cada 5 segundos e renova o access token periodicamente.
+- Atualiza o estado de reprodução a cada 5 segundos e renova o access token periodicamente. Em respostas HTTP 429, pausa as consultas e aplica espera progressiva antes de tentar novamente.
 - Usa a arte da faixa atual como fundo desfocado e tenta extrair dela uma cor dominante para realçar a linha ativa e o indicador de carregamento. Se o navegador impedir a leitura da imagem pelo canvas, mantém o fundo baseado na capa e usa o verde Spotify como cor de destaque.
 
 #### Configurações utilizadas
