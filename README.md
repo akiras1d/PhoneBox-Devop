@@ -167,6 +167,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 - Se houver apenas letra simples, exibe o texto sem sincronização.
 - Tocar em uma linha sincronizada busca a reprodução para o tempo correspondente da música.
 - Atualiza o estado de reprodução a cada segundo e renova o access token periodicamente.
+- Usa a arte da faixa atual como fundo desfocado e tenta extrair dela uma cor dominante para realçar a linha ativa e o indicador de carregamento. Se o navegador impedir a leitura da imagem pelo canvas, mantém o fundo baseado na capa e usa o verde Spotify como cor de destaque.
 
 #### Configurações utilizadas
 
