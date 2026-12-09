@@ -1,6 +1,6 @@
 # PhoneBox-Devop
 
-Repositório para registrar alterações de código dos arquivos HTML personalizados do agente PhoneBox e documentar os widgets utilizados em seus painéis.
+Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abaixo descreve o que o código atual faz, suas configurações e os pré-requisitos para executá-lo.
 
 ## Widgets
 
@@ -8,91 +8,184 @@ Repositório para registrar alterações de código dos arquivos HTML personaliz
 
 **Identificador:** `card-time`  
 **Código:** [card-time.html](./card-time.html)  
-**Tecnologias:** HTML5, CSS3 e JavaScript puro.
+**Tecnologias:** HTML5, CSS3, JavaScript, SVG, Open-Meteo.
 
-O widget combina um relógio em matriz de pontos, inspirado na identidade visual Ndot da Nothing OS, com indicadores complementares de calendário, clima e telemetria local. O conjunto utiliza um layout em grade do tipo **bento**, pensado para execução em painéis embutidos, como o PhoneBox.
+#### Funcionalidades
+
+- Exibe a hora local em formato de 24 horas com dígitos vetoriais de pontos em matriz 5 × 7; os dois-pontos piscam a cada segundo e os segundos aparecem na vertical.
+- Apresenta a data local em português, incluindo mês, dia e dia da semana.
+- Consulta a temperatura atual, sensação térmica, máxima e mínima do dia para Valparaíso, SP, usando coordenadas fixas no código e a API Open-Meteo. Atualiza o clima a cada 30 minutos e troca o ícone conforme o código meteorológico.
+- Mostra o progresso do dia em três segmentos de oito horas, com percentual acumulado.
+- Verifica a disponibilidade de um serviço local na porta 8787 e mostra o estado da conexão como Online ou Offline. A verificação ocorre a cada 10 segundos.
+
+#### Configurações utilizadas
+
+- A localidade do relógio e calendário vem do relógio do dispositivo que executa o widget.
+- O local do clima está definido no código como Valparaíso, SP (latitude `-21.2267`, longitude `-50.8675`).
+- O indicador de conexão verifica `127.0.0.1:8787`; para o PhoneBox no celular, o endereço depende de um proxy local ativo e do túnel ADB descritos em [SETTINGS.md](./SETTINGS.md).
+
+#### Tipografia
+
+- JetBrains Mono nos dígitos, segundos e indicadores; o arquivo carrega a fonte pelo Google Fonts e usa fontes monoespaçadas do sistema como fallback.
+- O acesso ao Google Fonts requer conexão à internet. Sem ela, o widget usa o fallback.
+
+#### Pré-requisitos no PhoneBox
+
+- Um campo de widget HTML personalizado que aceite HTML, CSS e JavaScript.
+- Acesso à internet para obter os dados meteorológicos e, opcionalmente, a fonte JetBrains Mono.
+- O relógio, calendário e progresso diário funcionam sem credenciais.
+- O status Online/Offline só representa o serviço acessível na porta local 8787; execute o proxy e configure o túnel USB se quiser monitorar a conexão com o computador.
 
 #### Demonstração
 
-![Demonstração do Relógio & Bento Dashboard com relógio em matriz de pontos, calendário, clima e estado de conectividade](./clock-demo.png)
-
-#### O que o painel apresenta
-
-- **Relógio:** horas e minutos em pontos circulares, acompanhados de segundos na vertical.
-- **Calendário:** mês, dia e dia da semana.
-- **Clima:** temperatura, sensação térmica, máxima, mínima e ícone da condição climática.
-- **Telemetria local:** identificação do computador e indicação de conectividade.
-- **Progresso diário:** barra segmentada e percentual acumulado do dia.
-
-#### Arquitetura e apresentação
-
-- **Grade e superfície:** Layout bento sobre fundo escuro, com cartões de borda sutil e cantos arredondados responsivos definidos com `clamp()`.
-- **Horas e minutos:** Matriz vetorial customizada de 5 × 7 pontos circulares por dígito, com separador de dois-pontos.
-- **Segundos:** Tipografia JetBrains Mono com `tabular-nums` e orientação vertical por meio de `writing-mode: vertical-rl`.
-- **Renderização:** O SVG `#dot-clock` é redesenhado apenas quando a string do horário ou o estado de visibilidade dos dois-pontos (`colonVisible`) muda, evitando redesenhos desnecessários a cada quadro.
-- **Progresso diário:** Barra na base do relógio, dividida em três segmentos de oito horas, com preenchimento verde e indicador acumulado de 0% a 100%.
-
-#### Paleta de cores
-
-- **Fundo:** `#0d0d0d`
-- **Superfície dos cartões:** `#161616`
-- **Bordas:** `#262626`
-- **Progresso e estado online:** `#1ed760`
-- **Destaques na demonstração:** `#f38020`
+![Demonstração do Relógio & Bento Dashboard](./clock-demo.png)
 
 ### Sessão do GitHub
 
 **Identificador:** `github-session`  
 **Código:** [github-session.html](./github-session.html)  
-**Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API do GitHub.
+**Tecnologias:** HTML5, CSS3, JavaScript, GitHub REST API via proxy local.
 
-O widget exibe no painel embutido informações da conta GitHub, repositórios, eventos recentes ou atividade de desenvolvimento. Mantém a identidade visual escura do painel, com cartões de bordas sutis e tipografia monoespaçada.
+#### Funcionalidades
+
+- Exibe o usuário autenticado pelo proxy, os seis repositórios mais recentemente atualizados e commits recentes dos três primeiros repositórios.
+- Nos cartões de repositório, mostra visibilidade, branch padrão, linguagem principal e tempo desde a última atualização.
+- Nos cartões de commit, mostra repositório, branch, hash curto, primeira linha da mensagem e tempo relativo.
+- Permite abrir o repositório, seus commits, GitHub Actions, commit ou diff no computador por meio da rota `/open` do proxy.
+- Permite sincronização manual tocando no cabeçalho e atualiza automaticamente a cada 15 segundos.
+- Exibe estados de sincronização e offline, animação de entrada dos cartões e mensagens toast.
+
+#### Configurações utilizadas
+
+- O HTML consulta `http://127.0.0.1:8787/github`; ele não guarda token GitHub. A rota usa o token configurado como `$githubToken` no [cf-proxy.ps1](./cf-proxy.ps1).
+- O proxy consulta `/user`, até seis repositórios ordenados por atividade recente e até dois commits de cada um dos três primeiros repositórios.
+- A função de abrir páginas depende da rota local `/open` no proxy.
+- Os passos para gerar o token e ativar o proxy/túnel estão em [SETTINGS.md](./SETTINGS.md).
+
+#### Tipografia
+
+- Pilha de fontes sem serifa do sistema: Apple system, BlinkMacSystemFont, Segoe UI, Roboto e Helvetica/Arial, conforme disponibilidade.
+- Hashes de commits e alguns metadados usam fonte monoespaçada.
+
+#### Pré-requisitos no PhoneBox
+
+- Widget HTML personalizado com JavaScript e conexão ao proxy local.
+- Windows com PowerShell executando `cf-proxy.ps1`, com Account ID Cloudflare e tokens configurados localmente.
+- Token GitHub aceito pela API e com permissões para ler o perfil e os repositórios que se deseja listar.
+- Para uso no celular via USB, túnel ADB reverso ativo na porta 8787.
+- Os dados de perfil e repositórios dependem da API GitHub; links que abrem no PC dependem da rota `/open` e do Chrome configurado no computador.
 
 #### Demonstração
 
 ![Demonstração do widget de sessão do GitHub](./github-session.png)
 
-#### Configuração da integração
-
-Consulte o [documento de configuração das integrações de API](./SETTINGS.md) para configurar GitHub, Cloudflare e Spotify.
-
-
-### Playlist do Spotify
-
-**Identificador:** `playlist-spotify-widget`  
-**Código:** [playlist-spotify-widget.html](./playlist-spotify-widget.html)  
-**Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API do Spotify.
-
-O widget exibe e controla uma playlist ou álbum, incluindo faixas e controles de reprodução do Spotify.
-
-#### Configuração da integração
-
-Consulte o [guia de configurações dos widgets](./SETTINGS.md) para configurar as credenciais e a autorização do Spotify.
-
-### Letras do Spotify
-
-**Identificador:** `lyrics-spotify-widget`  
-**Código:** [lyrics-spotify-widget.html](./lyrics-spotify-widget.html)  
-**Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API do Spotify e ao serviço LRCLIB para letras sincronizadas.
-
-O widget acompanha a faixa em reprodução e apresenta letras sincronizadas, quando disponíveis, com navegação entre trechos da música.
-
-#### Configuração da integração
-
-Consulte o [guia de configurações dos widgets](./SETTINGS.md) para configurar as credenciais e a autorização do Spotify.
-
 ### Sessões da Cloudflare
 
 **Identificador:** `cloudflare-session`  
 **Código:** [cloudflare-session.html](./cloudflare-session.html)  
-**Tecnologias:** HTML5, CSS3 e JavaScript, com integração à API da Cloudflare.
+**Proxy:** [cf-proxy.ps1](./cf-proxy.ps1)  
+**Tecnologias:** HTML5, CSS3, JavaScript e Cloudflare API via proxy local.
 
-O widget centraliza no painel embutido o acompanhamento de sessões, acessos, rotas ou métricas operacionais da conta Cloudflare. A apresentação mantém a estética escura de alto contraste, com bordas discretas e informações organizadas em blocos compactos para facilitar a leitura.
+#### Funcionalidades
+
+- Lista projetos Cloudflare Pages com status do deployment mais recente, branch, hash e mensagem do commit e tempo relativo.
+- Oferece acesso aos logs do deployment e ao site publicado.
+- Aciona **Rebuild** para tentar novamente o deployment mais recente do projeto.
+- Lista Workers com horário da última alteração e atalho para o painel de cada Worker.
+- Abre sites, logs e painéis no computador pela rota `/open` do proxy.
+- Permite sincronização manual pelo cabeçalho e atualiza automaticamente a cada 10 segundos.
+- Mostra estado de sincronização, erro/offline, animação dos cartões e mensagens toast.
+
+#### Configurações utilizadas
+
+- O HTML consulta `http://127.0.0.1:8787/` para receber os projetos Pages, Workers e Account ID.
+- O [cf-proxy.ps1](./cf-proxy.ps1) usa `$accountId` e `$apiToken` configurados localmente. A rota `/retry` executa a ação de Rebuild.
+- O proxy precisa ter permissões de leitura para listar Pages e Workers. O Rebuild também exige escrita no Cloudflare Pages.
+- O passo a passo para token, proxy PowerShell e túnel ADB está em [SETTINGS.md](./SETTINGS.md).
+
+#### Tipografia
+
+- Pilha sem serifa do sistema: Apple system, BlinkMacSystemFont, Segoe UI, Roboto e Helvetica/Arial.
+- Elementos como hash, branch e metadados usam fonte monoespaçada.
+
+#### Pré-requisitos no PhoneBox
+
+- Widget HTML personalizado habilitado.
+- Computador Windows com PowerShell executando `cf-proxy.ps1` e credenciais Cloudflare configuradas localmente.
+- Túnel ADB reverso na porta 8787 para que a WebView do PhoneBox no celular acesse o serviço do computador.
+- Conexão à internet no computador para consultar a API Cloudflare.
+- Para abrir links no PC, o proxy usa Chrome; a ação Rebuild requer um token com permissão de escrita.
+- O proxy local permite chamadas CORS de qualquer origem e contém rotas que abrem URLs e acionam rebuilds. Leia os avisos de segurança em [SETTINGS.md](./SETTINGS.md) antes de executá-lo.
 
 #### Demonstração
 
 ![Demonstração do widget de sessões da Cloudflare](./cloudflare-session.png)
 
-#### Configuração da integração
+### Playlist do Spotify
 
-Consulte o [documento de configuração das integrações de API](./SETTINGS.md) para configurar GitHub, Cloudflare e Spotify.
+**Identificador:** `playlist-spotify-widget`  
+**Código:** [playlist-spotify-widget.html](./playlist-spotify-widget.html)  
+**Tecnologias:** HTML5, CSS3, JavaScript e Spotify Web API.
+
+#### Funcionalidades
+
+- Detecta a faixa em reprodução e seu contexto, como playlist ou álbum, e exibe capa, título e lista de faixas.
+- Se não encontrar contexto de playlist/álbum, usa a fila de reprodução atual como lista.
+- Mostra número/estado da faixa, título, artista, duração e miniatura.
+- Tocar em uma faixa inicia sua reprodução; no modo fila, avança até a faixa selecionada.
+- Consulta o estado de reprodução a cada 3 segundos e renova o access token periodicamente.
+
+#### Configurações utilizadas
+
+- As constantes `CLIENT_ID`, `CLIENT_SECRET` e `REFRESH_TOKEN` ficam no início do JavaScript. O Client ID atualmente preenchido no arquivo é específico do app original; configure os dados do seu próprio aplicativo Spotify conforme [SETTINGS.md](./SETTINGS.md).
+- Usa os endpoints de reprodução atual, fila, playlist, álbum, iniciar reprodução e avançar faixa da Spotify Web API.
+- A autorização precisa incluir leitura do estado de reprodução e da faixa atual, leitura de playlists privadas quando aplicável e controle de reprodução.
+- O HTML chama Spotify diretamente; não depende do proxy PhoneBox.
+
+#### Tipografia
+
+- Fontes sem serifa do sistema: Apple system, BlinkMacSystemFont, Segoe UI e Roboto.
+
+#### Pré-requisitos no PhoneBox
+
+- Widget HTML personalizado com JavaScript e acesso à internet.
+- Aplicativo próprio no Spotify Developer Dashboard, Redirect URI configurado, conta autorizada e Client ID, Client Secret e Refresh Token corretos.
+- Uma sessão Spotify ativa em um dispositivo de reprodução. Os endpoints de controle podem exigir Spotify Premium e disponibilidade de dispositivo ativo, conforme as regras atuais da API.
+- As credenciais são usadas no próprio JavaScript do widget e podem ser inspecionadas por quem tem acesso ao HTML/WebView. Não compartilhe a cópia configurada; para uso compartilhado, a renovação de token deve ficar num backend seguro.
+
+### Letras do Spotify
+
+**Identificador:** `lyrics-spotify-widget`  
+**Código:** [lyrics-spotify-widget.html](./lyrics-spotify-widget.html)  
+**Tecnologias:** HTML5, CSS3, JavaScript, Spotify Web API e LRCLIB.
+
+#### Funcionalidades
+
+- Consulta a faixa atualmente em reprodução no Spotify e procura letras no LRCLIB usando título, primeiro artista, álbum e duração.
+- Exibe letras sincronizadas quando disponíveis; marca o trecho atual e os anteriores e rola automaticamente para acompanhar a música.
+- Se houver apenas letra simples, exibe o texto sem sincronização.
+- Tocar em uma linha sincronizada busca a reprodução para o tempo correspondente da música.
+- Atualiza o estado de reprodução a cada segundo e renova o access token periodicamente.
+
+#### Configurações utilizadas
+
+- `CLIENT_ID`, `CLIENT_SECRET` e `REFRESH_TOKEN` são constantes no JavaScript e devem corresponder ao aplicativo/conta do usuário. Consulte [SETTINGS.md](./SETTINGS.md).
+- Usa o endpoint Spotify de faixa atualmente em reprodução e o endpoint de seek; consulta a API pública LRCLIB para as letras.
+- Requer autorização para ler a faixa em reprodução e controlar a posição da reprodução.
+- Não usa o proxy local; as chamadas são feitas diretamente do HTML para Spotify e LRCLIB.
+
+#### Tipografia
+
+- Fontes sem serifa do sistema: Apple system, BlinkMacSystemFont, Segoe UI, Roboto e Helvetica/Arial.
+
+#### Pré-requisitos no PhoneBox
+
+- Widget HTML personalizado com JavaScript e acesso à internet.
+- App Spotify configurado, credenciais válidas e conta autorizada com os escopos necessários.
+- Reprodução Spotify ativa para detectar faixa e sincronizar os trechos; a função de seek depende de controle de reprodução permitido pela API.
+- Letras dependem de existir uma correspondência no LRCLIB; algumas faixas podem não ter letras sincronizadas ou podem não ser encontradas.
+- As credenciais ficam no JavaScript do widget e podem ser inspecionadas por quem tem acesso ao HTML/WebView. Não compartilhe a cópia configurada; para uso compartilhado, mova a renovação do token para um backend seguro.
+
+## Configuração das integrações
+
+Consulte [SETTINGS.md](./SETTINGS.md) para configurar Spotify, GitHub e Cloudflare.
