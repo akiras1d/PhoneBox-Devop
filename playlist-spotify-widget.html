@@ -5,8 +5,32 @@
 <meta charset="UTF-8">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: #121212; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  .playlist-header { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: linear-gradient(180deg, #282828 0%, #121212 100%); border-bottom: 1px solid #282828; flex-shrink: 0; }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    background: transparent;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: rgba(13, 13, 15, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: clamp(18px, 5vw, 28px);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    pointer-events: none;
+  }
+  .playlist-header { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: linear-gradient(180deg, rgba(40, 40, 40, 0.72) 0%, rgba(18, 18, 18, 0.42) 100%); border-bottom: 1px solid rgba(255, 255, 255, 0.08); flex-shrink: 0; }
   .playlist-cover { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; background: #282828; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: none; }
   .playlist-cover[src^="http"] { display: block; }
   .playlist-meta { overflow: hidden; flex: 1; }
@@ -16,7 +40,8 @@
   .tracks-container::-webkit-scrollbar { width: 4px; }
   .tracks-container::-webkit-scrollbar-thumb { background: #3e3e3e; border-radius: 4px; }
   .track-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 4px; cursor: pointer; }
-  .track-row:active { background: #2a2a2a; }
+  .track-row:hover { background: rgba(255, 255, 255, 0.06); }
+  .track-row:active { background: rgba(255, 255, 255, 0.10); }
   .track-num { width: 18px; text-align: center; font-size: 12px; color: #b3b3b3; flex-shrink: 0; }
   .track-row.active .track-num, .track-row.active .track-name { color: #1ed760; }
   .track-thumb { width: 36px; height: 36px; border-radius: 3px; object-fit: cover; background: #282828; flex-shrink: 0; }
