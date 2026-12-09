@@ -4,6 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <style>
+  :root {
+    --cover-rgb: 30, 215, 96;
+    --cover-accent: #1ed760;
+    --cover-art: none;
+  }
+
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
@@ -14,6 +20,27 @@
     flex-direction: column;
     height: 100vh;
     overflow: hidden;
+    position: relative;
+    isolation: isolate;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -24px;
+    z-index: -1;
+    background-color: #121212;
+    background-image:
+      linear-gradient(180deg, rgba(18, 18, 18, 0.48), rgba(18, 18, 18, 0.88)),
+      radial-gradient(ellipse at 50% 0%, rgba(var(--cover-rgb), 0.34), transparent 72%),
+      var(--cover-art);
+    background-size: cover;
+    background-position: center;
+    filter: blur(18px) saturate(1.25);
+    opacity: 0.96;
+    transform: scale(1.04);
+    transition: opacity 0.6s ease;
+    pointer-events: none;
   }
 
   .lyrics-container {
@@ -39,8 +66,9 @@
   .line:hover { color: #b3b3b3; }
   .line.past { color: #a7a7a7; }
   .line.active {
-    color: #ffffff;
+    color: var(--cover-accent);
     font-size: 17px;
+    text-shadow: 0 0 20px rgba(var(--cover-rgb), 0.34);
   }
 
   .status-msg {
@@ -77,7 +105,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 2px solid rgba(30, 215, 96, 0.55);
+    border: 2px solid rgba(var(--cover-rgb), 0.55);
     animation: spotifyRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     pointer-events: none;
   }
@@ -90,8 +118,8 @@
   .spotify-pulse-logo {
     width: 54px;
     height: 54px;
-    fill: #1ed760;
-    filter: drop-shadow(0 0 14px rgba(30, 215, 96, 0.45));
+    fill: var(--cover-accent);
+    filter: drop-shadow(0 0 14px rgba(var(--cover-rgb), 0.45));
     animation: spotifyBreathe 2.4s ease-in-out infinite;
     z-index: 2;
   }
@@ -145,6 +173,87 @@ const SPOTIFY_PULSE_HTML = `
 let accessToken = "";
 let currentTrackId = "";
 let parsedLyrics = [];
+
+let coverThemeRequest = 0;
+
+function setCoverTheme(imageUrl) {
+  const requestId = ++coverThemeRequest;
+  const root = document.documentElement;
+  root.style.setProperty("--cover-rgb", "30, 215, 96");
+  root.style.setProperty("--cover-accent", "#1ed760");
+  root.style.setProperty("--cover-art", "none");
+
+  if (!imageUrl) return;
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(imageUrl);
+    const hostAllowed = parsedUrl.hostname.endsWith(".scdn.co") ||
+      parsedUrl.hostname.endsWith(".spotifycdn.com");
+    if (parsedUrl.protocol !== "https:" || !hostAllowed) return;
+  } catch (e) {
+    return;
+  }
+
+  root.style.setProperty("--cover-art", `url("${parsedUrl.href}")`);
+
+  const image = new Image();
+  image.crossOrigin = "anonymous";
+  image.onload = () => {
+    if (requestId !== coverThemeRequest) return;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 32;
+      canvas.height = 32;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.drawImage(image, 0, 0, 32, 32);
+      const pixels = context.getImageData(0, 0, 32, 32).data;
+      const buckets = new Map();
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const saturation = max === 0 ? 0 : (max - min) / max;
+        const luminance = (r * 0.2126 + g * 0.7152 + b * 0.0722);
+
+        if (pixels[i + 3] < 180 || saturation < 0.22 || luminance < 28 || luminance > 238) continue;
+
+        const key = [r >> 4, g >> 4, b >> 4].join(",");
+        const entry = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0, saturation: 0 };
+        entry.r += r;
+        entry.g += g;
+        entry.b += b;
+        entry.saturation += saturation;
+        entry.count++;
+        buckets.set(key, entry);
+      }
+
+      let dominant = null, bestScore = -1;
+      for (const entry of buckets.values()) {
+        const averageSaturation = entry.saturation / entry.count;
+        const score = entry.count * (0.5 + averageSaturation);
+        if (score > bestScore) {
+          bestScore = score;
+          dominant = [
+            Math.round(entry.r / entry.count),
+            Math.round(entry.g / entry.count),
+            Math.round(entry.b / entry.count)
+          ];
+        }
+      }
+
+      if (dominant) {
+        const [r, g, b] = dominant;
+        root.style.setProperty("--cover-rgb", `${r}, ${g}, ${b}`);
+        const accent = [r, g, b].map(channel => Math.round(channel + (255 - channel) * 0.42));
+        root.style.setProperty("--cover-accent", `rgb(${accent.join(", ")})`);
+      }
+    } catch (e) {
+      // Se o CDN bloquear leitura da imagem pelo canvas, o fundo desfocado da capa ainda será usado.
+    }
+  };
+  image.src = parsedUrl.href;
+}
 
 async function refreshAccessToken() {
   const res = await fetch("https://accounts.spotify.com/api/token", {
@@ -235,6 +344,7 @@ async function syncPlayback() {
 
     if (data.item.id !== currentTrackId) {
       currentTrackId = data.item.id;
+      setCoverTheme(data.item.album?.images?.[0]?.url || "");
       await fetchLyrics(
         data.item.name,
         data.item.artists[0].name,
