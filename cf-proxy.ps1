@@ -1,6 +1,6 @@
-$accountId = "COLE_SEU_ACCOUNT_ID_AQUI"
-$apiToken  = "COLE_SEU_API_TOKEN_AQUI"
-$githubToken = "COLE_SEU_GITHUB_TOKEN_AQUI"
+$accountId = "a9a8f62904f9b52a97a2a8da4f571445"
+$apiToken  = "cfut_KJeyAFot9p5epBCaFVWqqD0gNF2udlWwCk1rTQGm2401946d"
+$githubToken = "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"
 
 $adbObj = Get-ChildItem "$env:LOCALAPPDATA\PhoneBox" -Recurse -Filter "adb.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
 $adbPath = if ($adbObj) { $adbObj.FullName } else { "adb" }
