@@ -28,7 +28,7 @@
   body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    inset: -24px;
     z-index: -1;
     background-color: #121212;
     background-image:
@@ -37,12 +37,13 @@
       var(--cover-art);
     background-size: cover;
     background-position: center;
+    -webkit-filter: blur(18px) saturate(1.25);
+    filter: blur(18px) saturate(1.25);
     opacity: 0.96;
+    transform: scale(1.04);
     transition: opacity 0.6s ease;
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: clamp(18px, 5vw, 28px);
-    -webkit-backdrop-filter: blur(20px) saturate(120%);
-    backdrop-filter: blur(20px) saturate(120%);
     pointer-events: none;
   }
   /* Container centralizado para o estado sem letra */
