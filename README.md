@@ -142,6 +142,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 - Usa os endpoints de reprodução atual, fila, playlist, álbum, iniciar reprodução e avançar faixa da Spotify Web API.
 - A autorização precisa incluir leitura do estado de reprodução e da faixa atual, leitura de playlists privadas quando aplicável e controle de reprodução.
 - O HTML chama Spotify diretamente; não depende do proxy PhoneBox.
+- A página usa fundo transparente e uma moldura escura translúcida com desfoque e borda discreta, no mesmo estilo aplicado ao Bento Dashboard. A transparência depende de o contêiner/WebView do PhoneBox mostrar o fundo externo.
 
 #### Tipografia
 
