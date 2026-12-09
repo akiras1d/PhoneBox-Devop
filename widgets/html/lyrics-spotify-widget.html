@@ -268,7 +268,10 @@ async function refreshAccessToken() {
     })
   });
   const data = await res.json();
-  if (data.access_token) accessToken = data.access_token;
+  if (!res.ok || !data.access_token) {
+    throw new Error(data.error_description || data.error || `renovação do token HTTP ${res.status}`);
+  }
+  accessToken = data.access_token;
 }
 
 async function apiFetch(url, options = {}) {
@@ -335,12 +338,27 @@ async function fetchLyrics(track, artist, album, durationSec) {
   }
 }
 
+function showPlaybackStatus(message) {
+  const container = document.getElementById("lyrics-container");
+  container.innerHTML = '<div class="status-msg"></div>';
+  container.firstElementChild.textContent = message;
+}
+
 async function syncPlayback() {
   try {
     const res = await apiFetch("https://api.spotify.com/v1/me/player/currently-playing");
-    if (res.status === 204 || !res.ok) return;
+    if (res.status === 204) {
+      currentTrackId = "";
+      parsedLyrics = [];
+      showPlaybackStatus("Aguardando reprodução...");
+      return;
+    }
+    if (!res.ok) throw new Error(`API de reprodução HTTP ${res.status}`);
     const data = await res.json();
-    if (!data.item) return;
+    if (!data.item) {
+      showPlaybackStatus("Aguardando reprodução...");
+      return;
+    }
 
     if (data.item.id !== currentTrackId) {
       currentTrackId = data.item.id;
@@ -377,14 +395,16 @@ async function syncPlayback() {
         }
       });
     }
-  } catch (e) {}
+  } catch (e) {
+    showPlaybackStatus(`Falha no Spotify: ${e.message || "erro de conexão"}`);
+  }
 }
 
 refreshAccessToken().then(() => {
   syncPlayback();
   setInterval(syncPlayback, 1000);
   setInterval(refreshAccessToken, 50 * 60 * 1000);
-});
+}).catch(e => showPlaybackStatus(`Falha na autenticação Spotify: ${e.message || "verifique a conexão"}`));
 </script>
 </body>
 </html>
