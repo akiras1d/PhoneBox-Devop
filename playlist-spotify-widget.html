@@ -5,138 +5,33 @@
 <meta charset="UTF-8">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    background: #121212;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow: hidden;
-  }
-
-  .playlist-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    background: linear-gradient(180deg, #282828 0%, #121212 100%);
-    border-bottom: 1px solid #282828;
-    flex-shrink: 0;
-  }
-  .playlist-cover {
-    width: 48px;
-    height: 48px;
-    border-radius: 4px;
-    object-fit: cover;
-    background: #282828;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-  }
+  body { margin: 0; background: #121212; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .playlist-header { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: linear-gradient(180deg, #282828 0%, #121212 100%); border-bottom: 1px solid #282828; flex-shrink: 0; }
+  .playlist-cover { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; background: #282828; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: none; }
+  .playlist-cover[src^="http"] { display: block; }
   .playlist-meta { overflow: hidden; flex: 1; }
-  .playlist-type {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: #b3b3b3;
-  }
-  .playlist-title {
-    font-size: 15px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 2px;
-  }
-
-  .tracks-container {
-    flex: 1;
-    overflow-y: auto;
-    padding: 4px 6px;
-  }
+  .playlist-type { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #b3b3b3; }
+  .playlist-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .tracks-container { flex: 1; overflow-y: auto; padding: 4px 6px; }
   .tracks-container::-webkit-scrollbar { width: 4px; }
   .tracks-container::-webkit-scrollbar-thumb { background: #3e3e3e; border-radius: 4px; }
-
-  .track-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
+  .track-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 4px; cursor: pointer; }
   .track-row:active { background: #2a2a2a; }
-  .track-row:hover { background: rgba(255,255,255,0.07); }
-
-  .track-num {
-    width: 18px;
-    text-align: center;
-    font-size: 12px;
-    color: #b3b3b3;
-    flex-shrink: 0;
-  }
-  .track-row.active .track-num,
-  .track-row.active .track-name {
-    color: #1ed760;
-  }
-
-  .track-thumb {
-    width: 36px;
-    height: 36px;
-    border-radius: 3px;
-    object-fit: cover;
-    background: #282828;
-    flex-shrink: 0;
-  }
-
+  .track-num { width: 18px; text-align: center; font-size: 12px; color: #b3b3b3; flex-shrink: 0; }
+  .track-row.active .track-num, .track-row.active .track-name { color: #1ed760; }
+  .track-thumb { width: 36px; height: 36px; border-radius: 3px; object-fit: cover; background: #282828; flex-shrink: 0; }
   .track-details { flex: 1; min-width: 0; }
-  .track-name {
-    font-size: 13px;
-    font-weight: 500;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .track-artist {
-    font-size: 11px;
-    color: #b3b3b3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 2px;
-  }
-
-  .track-duration {
-    font-size: 11px;
-    color: #b3b3b3;
-    flex-shrink: 0;
-    margin-left: 6px;
-  }
-
-  .eq {
-    display: inline-flex;
-    align-items: flex-end;
-    gap: 2px;
-    height: 12px;
-  }
-  .eq span {
-    width: 2px;
-    background: #1ed760;
-    animation: bounce 0.8s infinite ease-in-out;
-  }
+  .track-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-artist { font-size: 11px; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .track-duration { font-size: 11px; color: #b3b3b3; flex-shrink: 0; margin-left: 6px; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .eq span { width: 2px; background: #1ed760; animation: bounce 0.8s infinite ease-in-out; }
   .eq span:nth-child(2) { animation-delay: 0.2s; }
   .eq span:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes bounce {
-    0%, 100% { height: 3px; }
-    50% { height: 12px; }
-  }
+  @keyframes bounce { 0%, 100% { height: 3px; } 50% { height: 12px; } }
 </style>
 </head>
 <body>
-
   <div class="playlist-header">
     <img id="ctx-cover" class="playlist-cover" src="" alt="">
     <div class="playlist-meta">
@@ -144,219 +39,133 @@
       <div class="playlist-title" id="ctx-title">Conectando...</div>
     </div>
   </div>
-
   <div class="tracks-container" id="tracks-list"></div>
 
 <script>
-const CLIENT_ID = "SEU_CLIENT_ID";
-const CLIENT_SECRET = "SEU_CLIENT_SECRET";
-const REFRESH_TOKEN = "SEU_REFRESH_TOKEN";
+const CLIENT_ID = "83c83a9a0aae4cb090a5d7d4573293f4";
+const CLIENT_SECRET = "COLE_SEU_CLIENT_SECRET_AQUI";
+const REFRESH_TOKEN = "COLE_SEU_REFRESH_TOKEN_AQUI";
 
-let accessToken = "";
-let currentContextUri = "";
-let currentTrackId = "";
-let cachedTracks = [];
-let isQueueMode = false;
+let accessToken = "", currentContextUri = "", currentTrackId = "", cachedTracks = [], isQueueMode = false;
 
-function formatDuration(ms) {
-  const totalSec = Math.floor(ms / 1000);
-  const min = Math.floor(totalSec / 60);
-  const sec = totalSec % 60;
-  return `${min}:${sec < 10 ? "0" : ""}${sec}`;
-}
+const fmt = ms => { const s = Math.floor(ms/1000); return `${Math.floor(s/60)}:${(s%60<10?"0":"")}${s%60}`; };
 
 async function refreshAccessToken() {
-  const res = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Authorization": "Basic " + btoa(CLIENT_ID + ":" + CLIENT_SECRET)
-    },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      refresh_token: REFRESH_TOKEN
-    })
-  });
-  const data = await res.json();
-  if (data.access_token) accessToken = data.access_token;
+  try {
+    const res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Authorization": "Basic " + btoa(CLIENT_ID + ":" + CLIENT_SECRET) },
+      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: REFRESH_TOKEN })
+    });
+    const data = await res.json();
+    if (data.access_token) { accessToken = data.access_token; return true; }
+    document.getElementById("ctx-title").textContent = "Erro de Token";
+  } catch (e) { document.getElementById("ctx-title").textContent = "Sem conexão"; }
+  return false;
 }
 
-async function apiFetch(url, options = {}) {
+async function apiFetch(url, opts = {}) {
   if (!accessToken) await refreshAccessToken();
-  options.headers = { ...options.headers, "Authorization": `Bearer ${accessToken}` };
-  let res = await fetch(url, options);
-  if (res.status === 401) {
-    await refreshAccessToken();
-    options.headers["Authorization"] = `Bearer ${accessToken}`;
-    res = await fetch(url, options);
+  opts.headers = { ...opts.headers, "Authorization": `Bearer ${accessToken}` };
+  let res = await fetch(url, opts);
+  if (res.status === 401 && await refreshAccessToken()) {
+    opts.headers["Authorization"] = `Bearer ${accessToken}`;
+    res = await fetch(url, opts);
   }
   return res;
 }
 
 async function playTrack(trackUri, contextUri, index) {
   if (isQueueMode && index > 0) {
-    for (let i = 0; i < index; i++) {
-      await apiFetch("https://api.spotify.com/v1/me/player/next", { method: "POST" });
-    }
+    for (let i = 0; i < index; i++) await apiFetch("https://api.spotify.com/v1/me/player/next", { method: "POST" });
   } else {
-    const body = contextUri
-      ? { context_uri: contextUri, offset: { uri: trackUri } }
-      : { uris: [trackUri] };
-
-    await apiFetch("https://api.spotify.com/v1/me/player/play", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
+    const body = contextUri ? { context_uri: contextUri, offset: { uri: trackUri } } : { uris: [trackUri] };
+    await apiFetch("https://api.spotify.com/v1/me/player/play", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   }
   setTimeout(updateState, 600);
 }
 
 async function loadContextTracks(context) {
   const parts = context.uri.split(":");
-  const type = parts[1];
-  const id = parts[parts.length - 1];
-
+  const type = parts[1], id = parts[parts.length - 1];
   if (type === "playlist") {
-    const metaRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}`);
-    if (metaRes.ok) {
-      const meta = await metaRes.json();
+    const mRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}`);
+    if (mRes.ok) {
+      const m = await mRes.json();
       document.getElementById("ctx-type").textContent = "Playlist";
-      document.getElementById("ctx-title").textContent = meta.name;
-      if (meta.images?.[0]?.url) document.getElementById("ctx-cover").src = meta.images[0].url;
+      document.getElementById("ctx-title").textContent = m.name;
+      if (m.images?.[0]?.url) document.getElementById("ctx-cover").src = m.images[0].url;
     }
-
-    const tracksRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}/tracks?limit=50`);
-    if (tracksRes.ok) {
-      const tData = await tracksRes.json();
-      const items = (tData.items || [])
-        .map(i => i.track || i.item)
-        .filter(t => t && t.id);
-      if (items.length > 0) {
-        cachedTracks = items;
-        isQueueMode = false;
-        return true;
-      }
+    const tRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}/tracks?limit=50`);
+    if (tRes.ok) {
+      const tData = await tRes.json();
+      const items = (tData.items || []).map(i => i.track || i.item).filter(t => t && t.id);
+      if (items.length) { cachedTracks = items; isQueueMode = false; return true; }
     }
   }
-
   if (type === "album") {
     const res = await apiFetch(`https://api.spotify.com/v1/albums/${id}`);
     if (res.ok) {
-      const data = await res.json();
+      const d = await res.json();
       document.getElementById("ctx-type").textContent = "Álbum";
-      document.getElementById("ctx-title").textContent = data.name;
-      const coverUrl = data.images?.[0]?.url || "";
-      if (coverUrl) document.getElementById("ctx-cover").src = coverUrl;
-
-      const items = (data.tracks?.items || []).map(t => ({
-        ...t,
-        album: { images: [{ url: coverUrl }] }
-      }));
-      if (items.length > 0) {
-        cachedTracks = items;
-        isQueueMode = false;
-        return true;
-      }
+      document.getElementById("ctx-title").textContent = d.name;
+      const cov = d.images?.[0]?.url || "";
+      if (cov) document.getElementById("ctx-cover").src = cov;
+      const items = (d.tracks?.items || []).map(t => ({ ...t, album: { images: [{ url: cov }] } }));
+      if (items.length) { cachedTracks = items; isQueueMode = false; return true; }
     }
   }
-
   return false;
 }
 
-async function loadQueueFallback(currentItem, hasHeader) {
+async function loadQueueFallback(item, hasHeader) {
   const qRes = await apiFetch("https://api.spotify.com/v1/me/player/queue");
-  if (!qRes.ok) return;
-  const qData = await qRes.json();
-
   if (!hasHeader) {
-    document.getElementById("ctx-type").textContent = "Fila de Reprodução";
-    document.getElementById("ctx-title").textContent = currentItem.album?.name || "Tocando Agora";
-    if (currentItem.album?.images?.[0]?.url) {
-      document.getElementById("ctx-cover").src = currentItem.album.images[0].url;
-    }
+    document.getElementById("ctx-type").textContent = "Tocando no Chrome";
+    document.getElementById("ctx-title").textContent = item.album?.name || item.name;
+    if (item.album?.images?.[0]?.url) document.getElementById("ctx-cover").src = item.album.images[0].url;
   }
-
-  const rawList = [qData.currently_playing || currentItem, ...(qData.queue || [])].filter(Boolean);
+  const qData = qRes.ok ? await qRes.json() : {};
   const seen = new Set();
-  cachedTracks = rawList.filter(t => {
-    if (!t.id || seen.has(t.id)) return false;
-    seen.add(t.id);
-    return true;
-  });
+  cachedTracks = [qData.currently_playing || item, ...(qData.queue || [])].filter(t => t?.id && !seen.has(t.id) && seen.add(t.id));
   isQueueMode = true;
 }
 
 function renderTracks(activeId, contextUri) {
   const container = document.getElementById("tracks-list");
-  if (cachedTracks.length === 0) {
-    container.innerHTML = `<div style="padding: 16px; color: #b3b3b3; font-size: 12px; text-align: center;">Nenhuma faixa encontrada na fila.</div>`;
-    return;
-  }
-
-  container.innerHTML = cachedTracks.map((track, idx) => {
-    const isActive = track.id === activeId;
-    const thumb = track.album?.images?.[track.album.images.length - 1]?.url || "";
-    const artists = (track.artists || []).map(a => a.name).join(", ");
-    const numCol = isActive
-      ? `<div class="eq"><span></span><span></span><span></span></div>`
-      : (idx + 1);
-
-    return `
-      <div class="track-row ${isActive ? "active" : ""}" id="track-${track.id}"
-           onclick="playTrack('${track.uri}', '${isQueueMode ? "" : contextUri}', ${idx})">
-        <div class="track-num">${numCol}</div>
-        <img class="track-thumb" src="${thumb}" alt="">
-        <div class="track-details">
-          <div class="track-name">${track.name}</div>
-          <div class="track-artist">${artists}</div>
-        </div>
-        <div class="track-duration">${formatDuration(track.duration_ms || 0)}</div>
-      </div>`;
+  container.innerHTML = cachedTracks.map((t, idx) => {
+    const active = t.id === activeId;
+    const thumb = t.album?.images?.[t.album.images.length - 1]?.url || "";
+    const artists = (t.artists || []).map(a => a.name).join(", ");
+    const num = active ? `<div class="eq"><span></span><span></span><span></span></div>` : (idx + 1);
+    return `<div class="track-row ${active?"active":""}" id="track-${t.id}" onclick="playTrack('${t.uri}','${isQueueMode?"":contextUri}',${idx})"><div class="track-num">${num}</div><img class="track-thumb" src="${thumb}" alt=""><div class="track-details"><div class="track-name">${t.name}</div><div class="track-artist">${artists}</div></div><div class="track-duration">${fmt(t.duration_ms||0)}</div></div>`;
   }).join("");
-
-  const activeEl = document.getElementById(`track-${activeId}`);
-    if (activeEl && container) {
-    const targetTop = activeEl.offsetTop - container.offsetTop - (container.clientHeight / 2) + (activeEl.clientHeight / 2);
-    container.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-  }
+  const el = document.getElementById(`track-${activeId}`);
+  if (el && container) container.scrollTo({ top: Math.max(0, el.offsetTop - container.offsetTop - container.clientHeight/2 + el.clientHeight/2), behavior: "smooth" });
 }
 
 async function updateState() {
   try {
-    const res = await apiFetch("https://api.spotify.com/v1/me/player");
-    if (res.status === 204 || !res.ok) return;
+    const res = await apiFetch("https://api.spotify.com/v1/me/player?additional_types=track,episode");
+    if (res.status === 204) { document.getElementById("ctx-title").textContent = "Nenhuma mídia ativa"; return; }
+    if (!res.ok) return;
     const data = await res.json();
     if (!data.item) return;
-
-    const newContextUri = data.context?.uri || "";
-    const newTrackId = data.item.id;
-
-    if (newContextUri !== currentContextUri || cachedTracks.length === 0) {
-      currentContextUri = newContextUri;
-      const loaded = newContextUri ? await loadContextTracks(data.context) : false;
-
-      if (!loaded) {
-        const hasHeader = document.getElementById("ctx-title").textContent !== "Conectando...";
-        await loadQueueFallback(data.item, hasHeader);
-      }
-      currentTrackId = newTrackId;
+    const newCtx = data.context?.uri || "", newId = data.item.id;
+    if (newCtx !== currentContextUri || !cachedTracks.length) {
+      currentContextUri = newCtx;
+      if (!(newCtx && await loadContextTracks(data.context))) await loadQueueFallback(data.item, false);
+      currentTrackId = newId;
       renderTracks(currentTrackId, currentContextUri);
-    } else if (newTrackId !== currentTrackId) {
-      currentTrackId = newTrackId;
-      if (isQueueMode) {
-        await loadQueueFallback(data.item, true);
-      }
+    } else if (newId !== currentTrackId) {
+      currentTrackId = newId;
+      if (isQueueMode) await loadQueueFallback(data.item, true);
       renderTracks(currentTrackId, currentContextUri);
     }
   } catch (e) {}
 }
 
-refreshAccessToken().then(() => {
-  updateState();
-  setInterval(updateState, 3000);
-  setInterval(refreshAccessToken, 50 * 60 * 1000);
-});
+refreshAccessToken().then(ok => { if (ok) { updateState(); setInterval(updateState, 3000); setInterval(refreshAccessToken, 3000000); } });
 </script>
 </body>
 </html>
