@@ -136,10 +136,10 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 #### Funcionalidades
 
-- Detecta a faixa em reprodução e seu contexto, como playlist ou álbum, e exibe capa, título e lista de faixas.
-- Se não encontrar contexto de playlist/álbum, usa a fila de reprodução atual como lista.
-- Mostra número/estado da faixa, título, artista, duração e miniatura.
-- Tocar em uma faixa inicia sua reprodução; no modo fila, avança até a faixa selecionada.
+- Exibe capa, nome e faixas quando a reprodução está dentro de uma playlist do Spotify.
+- Em faixas fora de uma playlist, oculta a playlist anterior e mostra somente o logo do Spotify com animação pulse; o fundo desfocado e a cor do pulso acompanham a capa da faixa atual, como no widget de letras.
+- Mostra número/estado da faixa, título, artista, duração e miniatura na visualização da playlist.
+- Tocar em uma faixa inicia sua reprodução dentro da playlist.
 - Consulta o estado de reprodução a cada 3 segundos e renova o access token periodicamente.
 
 #### Configurações utilizadas
