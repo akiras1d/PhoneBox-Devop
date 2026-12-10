@@ -382,14 +382,26 @@ function renderTracks(activeId, contextUri) {
 }
 
 let playlistToastTimer = 0;
+let pendingPlaylistToast = "";
+
+function isPlaylistPanelVisible() {
+  return document.visibilityState === "visible";
+}
 
 function showPlaylistToast(message) {
+  pendingPlaylistToast = message;
+  if (!isPlaylistPanelVisible()) return;
   const toast = document.getElementById("playlist-toast");
-  toast.textContent = message;
+  toast.textContent = pendingPlaylistToast;
   toast.classList.add("visible");
+  pendingPlaylistToast = "";
   clearTimeout(playlistToastTimer);
   playlistToastTimer = setTimeout(() => toast.classList.remove("visible"), 5000);
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (isPlaylistPanelVisible() && pendingPlaylistToast) showPlaylistToast(pendingPlaylistToast);
+});
 
 function showSpotifyError(message) {
   const header = document.getElementById("playlist-header");
