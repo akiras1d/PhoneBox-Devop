@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --weather-accent: #1ed760;
+    --weather-bg: rgba(13, 13, 15, 0.62);
+    --weather-card: rgba(24, 24, 26, 0.72);
+    --weather-border: rgba(255, 255, 255, 0.10);
+    --muted: #92979f;
+    --text: #f2f4f7;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    overflow: hidden;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body { padding: clamp(4px, 1.5vw, 10px); }
+  button { font: inherit; color: inherit; }
+
+  .weather-shell {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--weather-bg);
+    border: 1px solid var(--weather-border);
+    border-radius: clamp(18px, 5vw, 28px);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: clamp(12px, 3.4vw, 18px) clamp(14px, 4vw, 22px) 8px;
+  }
+
+  .location { min-width: 0; }
+  .eyebrow {
+    color: var(--weather-accent);
+    font-size: clamp(9px, 2.5vw, 11px);
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .city {
+    margin-top: 3px;
+    overflow: hidden;
+    color: var(--text);
+    font-size: clamp(15px, 4.4vw, 20px);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .updated {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .refresh {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--weather-border);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .refresh:disabled { opacity: .55; }
+  .refresh svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .refresh.loading svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .pages {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    padding: 5px clamp(10px, 3vw, 16px) 8px;
+  }
+  .page {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .page.active { display: flex; }
+
+  .current-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(14px, 4vw, 24px);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    background:
+      radial-gradient(ellipse at 88% 12%, rgba(30,215,96,0.12), transparent 48%),
+      var(--weather-card);
+  }
+  .current-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .condition-icon {
+    flex: 0 0 auto;
+    font-size: clamp(46px, 16vw, 76px);
+    line-height: 1;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,.28));
+  }
+  .temperature {
+    color: var(--text);
+    font-size: clamp(52px, 19vw, 90px);
+    font-weight: 300;
+    letter-spacing: -5px;
+    line-height: .95;
+    white-space: nowrap;
+  }
+  .condition {
+    margin-top: clamp(8px, 2vw, 14px);
+    color: var(--text);
+    font-size: clamp(15px, 4.3vw, 19px);
+    font-weight: 650;
+  }
+  .feels {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: clamp(12px, 3.3vw, 14px);
+  }
+  .current-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: clamp(18px, 5vw, 28px);
+  }
+  .stat {
+    min-width: 0;
+    padding: 10px 9px;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    background: rgba(0,0,0,.15);
+  }
+  .stat-label {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+  }
+  .stat-value {
+    margin-top: 5px;
+    overflow: hidden;
+    color: var(--text);
+    font-size: clamp(13px, 3.8vw, 17px);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sun-times {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .list-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 5px 10px;
+  }
+  .list-heading strong { font-size: 16px; }
+  .list-heading span { color: var(--muted); font-size: 11px; }
+  .forecast-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 2px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #41454b transparent;
+  }
+  .forecast-list::-webkit-scrollbar { width: 4px; }
+  .forecast-list::-webkit-scrollbar-thumb { background: #41454b; border-radius: 4px; }
+
+  .hour-row, .day-row {
+    min-height: 54px;
+    display: grid;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .hour-row { grid-template-columns: minmax(44px, .7fr) 30px minmax(80px, 1.4fr) minmax(42px, .7fr); }
+  .day-row { grid-template-columns: minmax(70px, 1fr) 30px minmax(72px, 1fr) minmax(52px, .7fr); }
+  .row-time, .row-day { color: var(--text); font-size: 12px; font-weight: 650; }
+  .row-icon { text-align: center; font-size: 21px; }
+  .row-condition { min-width: 0; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+  .row-temp { color: var(--text); font-size: 14px; font-weight: 750; text-align: right; white-space: nowrap; }
+  .row-temp small { color: var(--muted); font-size: 11px; font-weight: 500; }
+
+  .page-nav {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    padding: 8px clamp(10px, 3vw, 16px) clamp(8px, 2vw, 12px);
+    border-top: 1px solid rgba(255,255,255,.07);
+  }
+  .page-tab {
+    min-height: 34px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .page-tab.active {
+    border-color: rgba(30,215,96,.28);
+    background: rgba(30,215,96,.12);
+    color: #dfffea;
+  }
+
+  .status {
+    min-height: 15px;
+    padding: 0 14px 5px;
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+  }
+  .empty {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  @media (max-height: 380px) {
+    .topbar { padding-top: 7px; padding-bottom: 4px; }
+    .updated { display: none; }
+    .current-stats { margin-top: 12px; }
+    .stat { padding: 7px; }
+    .hour-row, .day-row { min-height: 43px; }
+    .page-nav { padding-top: 4px; padding-bottom: 5px; }
+  }
+</style>
+</head>
+<body>
+  <main class="weather-shell" id="weather-shell">
+    <header class="topbar">
+      <div class="location">
+        <div class="eyebrow">Previsão do tempo</div>
+        <div class="city">Valparaíso, SP</div>
+        <div class="updated" id="updated">Buscando condições atuais...</div>
+      </div>
+      <button class="refresh" id="refresh" type="button" aria-label="Atualizar previsão" title="Atualizar previsão">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
+      </button>
+    </header>
+
+    <section class="pages" id="pages">
+      <section class="page active" data-page="0" aria-label="Clima atual">
+        <div class="current-card">
+          <div class="current-main">
+            <div>
+              <div class="temperature" id="current-temp">--°</div>
+              <div class="condition" id="current-condition">Carregando clima...</div>
+              <div class="feels" id="current-feels">Sensação de --°</div>
+            </div>
+            <div class="condition-icon" id="current-icon" aria-hidden="true">☁️</div>
+          </div>
+          <div class="current-stats">
+            <div class="stat"><div class="stat-label">Máxima</div><div class="stat-value" id="today-high">--°</div></div>
+            <div class="stat"><div class="stat-label">Mínima</div><div class="stat-value" id="today-low">--°</div></div>
+            <div class="stat"><div class="stat-label">Chuva</div><div class="stat-value" id="today-rain">--%</div></div>
+          </div>
+          <div class="sun-times">
+            <span id="humidity">Umidade --%</span>
+            <span id="wind">Vento -- km/h</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="1" aria-label="Previsão por hora">
+        <div class="list-heading"><strong>Próximas 24 horas</strong><span>Temperatura e chuva</span></div>
+        <div class="forecast-list" id="hourly-list"><div class="empty">Carregando previsão horária...</div></div>
+      </section>
+
+      <section class="page" data-page="2" aria-label="Previsão semanal">
+        <div class="list-heading"><strong>Próximos 7 dias</strong><span>Máxima / mínima</span></div>
+        <div class="forecast-list" id="daily-list"><div class="empty">Carregando previsão semanal...</div></div>
+      </section>
+    </section>
+
+    <nav class="page-nav" aria-label="Páginas da previsão">
+      <button class="page-tab active" type="button" data-target="0" aria-current="page">Agora</button>
+      <button class="page-tab" type="button" data-target="1">Por hora</button>
+      <button class="page-tab" type="button" data-target="2">7 dias</button>
+    </nav>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </main>
+
+<script>
+  const WEATHER_LAT = -21.2267;
+  const WEATHER_LON = -50.8675;
+  const WEATHER_TIMEZONE = 'America/Sao_Paulo';
+  const WEATHER_REFRESH_MS = 30 * 60 * 1000;
+  let activePage = 0;
+  let isLoading = false;
+  let touchStartX = null;
+
+  function describeWeather(code) {
+    if (code === 0) return { label: 'Céu limpo', icon: '☀️' };
+    if (code === 1) return { label: 'Predominantemente limpo', icon: '🌤️' };
+    if (code === 2) return { label: 'Parcialmente nublado', icon: '⛅' };
+    if (code === 3) return { label: 'Nublado', icon: '☁️' };
+    if (code === 45 || code === 48) return { label: 'Nevoeiro', icon: '🌫️' };
+    if ([51, 53, 55, 56, 57].includes(code)) return { label: 'Garoa', icon: '🌦️' };
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: 'Chuva', icon: '🌧️' };
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: 'Neve', icon: '🌨️' };
+    if ([95, 96, 99].includes(code)) return { label: 'Tempestade', icon: '⛈️' };
+    return { label: 'Condição variável', icon: '🌥️' };
+  }
+
+  function setPage(index) {
+    activePage = (index + 3) % 3;
+    document.querySelectorAll('.page').forEach(function(page) {
+      const active = Number(page.dataset.page) === activePage;
+      page.classList.toggle('active', active);
+      page.setAttribute('aria-hidden', String(!active));
+    });
+    document.querySelectorAll('.page-tab').forEach(function(tab) {
+      const active = Number(tab.dataset.target) === activePage;
+      tab.classList.toggle('active', active);
+      if (active) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+  }
+
+  document.querySelectorAll('.page-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      setPage(Number(tab.dataset.target));
+    });
+  });
+
+  document.getElementById('pages').addEventListener('touchstart', function(event) {
+    if (event.changedTouches && event.changedTouches.length) touchStartX = event.changedTouches[0].clientX;
+  }, { passive: true });
+
+  document.getElementById('pages').addEventListener('touchend', function(event) {
+    if (touchStartX === null || !event.changedTouches || !event.changedTouches.length) return;
+    const delta = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 55) setPage(activePage + (delta < 0 ? 1 : -1));
+    touchStartX = null;
+  }, { passive: true });
+
+  function addForecastRow(container, className, values) {
+    const row = document.createElement('div');
+    row.className = className;
+    values.forEach(function(value, index) {
+      const cell = document.createElement('div');
+      cell.className = index === 0 ? (className === 'day-row' ? 'row-day' : 'row-time') :
+        (index === 1 ? 'row-icon' : (index === 2 ? 'row-condition' : 'row-temp'));
+      cell.textContent = value;
+      if (index === 1) cell.setAttribute('aria-hidden', 'true');
+      row.appendChild(cell);
+    });
+    container.appendChild(row);
+  }
+
+  function formatTime(value) {
+    const match = String(value).match(/T(\d{2}:\d{2})/);
+    return match ? match[1] : '--:--';
+  }
+
+  function formatDay(value, index) {
+    if (index === 0) return 'Hoje';
+    if (index === 1) return 'Amanhã';
+    const date = new Date(value + 'T12:00:00');
+    return date.toLocaleDateString('pt-BR', { weekday: 'short', timeZone: WEATHER_TIMEZONE }).replace('.', '');
+  }
+
+  async function fetchWeather() {
+    if (isLoading) return;
+    isLoading = true;
+    const refresh = document.getElementById('refresh');
+    const status = document.getElementById('status');
+    refresh.disabled = true;
+    refresh.classList.add('loading');
+    status.textContent = 'Atualizando previsão...';
+
+    const params = new URLSearchParams({
+      latitude: String(WEATHER_LAT),
+      longitude: String(WEATHER_LON),
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m',
+      hourly: 'temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
+      timezone: WEATHER_TIMEZONE,
+      forecast_days: '7'
+    });
+
+    try {
+      const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params.toString(), { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (!data.current || !data.hourly || !data.daily) throw new Error('resposta incompleta da Open-Meteo');
+
+      const current = data.current;
+      const today = describeWeather(current.weather_code);
+      document.getElementById('current-temp').textContent = Math.round(current.temperature_2m) + '°';
+      document.getElementById('current-condition').textContent = today.label;
+      document.getElementById('current-feels').textContent = 'Sensação de ' + Math.round(current.apparent_temperature) + '°';
+      document.getElementById('current-icon').textContent = today.icon;
+      document.getElementById('today-high').textContent = Math.round(data.daily.temperature_2m_max[0]) + '°';
+      document.getElementById('today-low').textContent = Math.round(data.daily.temperature_2m_min[0]) + '°';
+      document.getElementById('today-rain').textContent = (data.daily.precipitation_probability_max[0] || 0) + '%';
+      document.getElementById('humidity').textContent = 'Umidade ' + current.relative_humidity_2m + '%';
+      document.getElementById('wind').textContent = 'Vento ' + Math.round(current.wind_speed_10m) + ' km/h';
+
+      const hourlyList = document.getElementById('hourly-list');
+      hourlyList.textContent = '';
+      let startIndex = data.hourly.time.findIndex(function(time) { return time >= current.time; });
+      if (startIndex < 0) startIndex = 0;
+      const endIndex = Math.min(startIndex + 24, data.hourly.time.length);
+      for (let i = startIndex; i < endIndex; i++) {
+        const weather = describeWeather(data.hourly.weather_code[i]);
+        const timeLabel = i === startIndex ? 'Agora' : formatTime(data.hourly.time[i]);
+        const conditionLabel = 'Chuva ' + (data.hourly.precipitation_probability[i] || 0) + '%';
+        addForecastRow(hourlyList, 'hour-row', [
+          timeLabel,
+          weather.icon,
+          conditionLabel,
+          Math.round(data.hourly.temperature_2m[i]) + '°'
+        ]);
+      }
+
+      const dailyList = document.getElementById('daily-list');
+      dailyList.textContent = '';
+      for (let i = 0; i < Math.min(7, data.daily.time.length); i++) {
+        const weather = describeWeather(data.daily.weather_code[i]);
+        const rain = data.daily.precipitation_probability_max[i] || 0;
+        addForecastRow(dailyList, 'day-row', [
+          formatDay(data.daily.time[i], i),
+          weather.icon,
+          'Chuva ' + rain + '%',
+          Math.round(data.daily.temperature_2m_max[i]) + '° / ' + Math.round(data.daily.temperature_2m_min[i]) + '°'
+        ]);
+      }
+
+      document.getElementById('updated').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      status.textContent = '';
+    } catch (error) {
+      status.textContent = error.message ? 'Falha na previsão: ' + error.message : 'Falha ao consultar a previsão.';
+      if (document.getElementById('updated').textContent === 'Buscando condições atuais...') {
+        document.getElementById('current-condition').textContent = 'Não foi possível atualizar';
+        document.getElementById('hourly-list').innerHTML = '<div class="empty">Sem conexão com a Open-Meteo.</div>';
+        document.getElementById('daily-list').innerHTML = '<div class="empty">Sem conexão com a Open-Meteo.</div>';
+      }
+    } finally {
+      isLoading = false;
+      refresh.disabled = false;
+      refresh.classList.remove('loading');
+    }
+  }
+
+  document.getElementById('refresh').addEventListener('click', fetchWeather);
+  fetchWeather();
+  setInterval(fetchWeather, WEATHER_REFRESH_MS);
+</script>
+</body>
+</html>
