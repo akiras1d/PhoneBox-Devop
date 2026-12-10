@@ -156,8 +156,12 @@ const REFRESH_TOKEN = "COLE_SEU_REFRESH_TOKEN_AQUI";
 let accessToken = "", currentContextUri = "", currentTrackId = "", cachedTracks = [], pulseTrackId = "";
 
 let spotifyRetryAt = 0;
+let spotifyRateLimitBlocked = false;
 
 function getRateLimitMessage() {
+  if (spotifyRateLimitBlocked) {
+    return "Limite Spotify (429). Retry-After indisponível; consultas pausadas. Consulte o prazo no PowerShell e reabra o widget depois.";
+  }
   const seconds = Math.max(0, Math.ceil((spotifyRetryAt - Date.now()) / 1000));
   return `Limite de requisições Spotify (429). Nova tentativa em aproximadamente ${seconds}s.`;
 }
@@ -280,6 +284,7 @@ async function apiFetch(url, opts = {}) {
     opts.headers["Authorization"] = `Bearer ${accessToken}`;
     res = await fetch(url, opts);
   }
+  if (res.status === 429) throw new Error(spotifyHttpError(res, "Spotify API"));
   return res;
 }
 
@@ -359,17 +364,25 @@ function showSpotifyError(message) {
 
 function spotifyHttpError(res, action) {
   if (res.status === 429) {
-    const retryAfter = Number(res.headers.get("Retry-After"));
-    const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
-      ? retryAfter * 1000
-      : 5 * 60 * 1000;
-    spotifyRetryAt = Date.now() + waitMs;
+    const retryAfterHeader = res.headers.get("Retry-After");
+    const retryAfter = Number(retryAfterHeader);
+    if (retryAfterHeader && Number.isFinite(retryAfter) && retryAfter > 0) {
+      spotifyRetryAt = Date.now() + retryAfter * 1000;
+      spotifyRateLimitBlocked = false;
+    } else {
+      spotifyRetryAt = 0;
+      spotifyRateLimitBlocked = true;
+    }
     return getRateLimitMessage();
   }
   return `${action} HTTP ${res.status}`;
 }
 
 async function updateState() {
+  if (spotifyRateLimitBlocked) {
+    showSpotifyError(getRateLimitMessage());
+    return;
+  }
   if (spotifyRetryAt > Date.now()) {
     showSpotifyError(getRateLimitMessage());
     return;
@@ -378,7 +391,7 @@ async function updateState() {
     const res = await apiFetch("https://api.spotify.com/v1/me/player?additional_types=track,episode");
     if (!res.ok && res.status !== 204) throw new Error(spotifyHttpError(res, "API de reprodução"));
     spotifyRetryAt = 0;
-
+    spotifyRateLimitBlocked = false;
     if (res.status === 204) {
       if (currentTrackId !== "idle") showPulse("", "idle");
       return;
@@ -427,7 +440,7 @@ async function updateState() {
 
 refreshAccessToken().then(() => {
   updateState();
-  setInterval(updateState, 10000);
+  setInterval(updateState, 30000);
   setInterval(refreshAccessToken, 3000000);
 }).catch(e => showSpotifyError(`Falha na autenticação Spotify: ${e.message || "verifique a conexão"}`));
 </script>
