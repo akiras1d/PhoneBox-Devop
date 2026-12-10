@@ -158,6 +158,79 @@ const CLIENT_ID = "SEU_CLIENT_ID";
 const CLIENT_SECRET = "SEU_CLIENT_SECRET";
 const REFRESH_TOKEN = "SEU_REFRESH_TOKEN";
 
+let coverThemeRequest = 0;
+
+function setCoverTheme(imageUrl) {
+  const requestId = ++coverThemeRequest;
+  const root = document.documentElement;
+  root.style.setProperty("--cover-rgb", "30, 215, 96");
+  root.style.setProperty("--cover-accent", "#1ed760");
+  root.style.setProperty("--cover-art", "none");
+
+  if (!imageUrl) return;
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(imageUrl);
+    const hostAllowed = parsedUrl.hostname.endsWith(".scdn.co") ||
+      parsedUrl.hostname.endsWith(".spotifycdn.com");
+    if (parsedUrl.protocol !== "https:" || !hostAllowed) return;
+  } catch (e) {
+    return;
+  }
+
+  root.style.setProperty("--cover-art", `url("${parsedUrl.href}")`);
+  const image = new Image();
+  image.crossOrigin = "anonymous";
+  image.onload = () => {
+    if (requestId !== coverThemeRequest) return;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 32;
+      canvas.height = 32;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.drawImage(image, 0, 0, 32, 32);
+      const pixels = context.getImageData(0, 0, 32, 32).data;
+      const buckets = new Map();
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const saturation = max === 0 ? 0 : (max - min) / max;
+        const luminance = r * 0.2126 + g * 0.7152 + b * 0.0722;
+        if (pixels[i + 3] < 180 || saturation < 0.22 || luminance < 28 || luminance > 238) continue;
+        const key = [r >> 4, g >> 4, b >> 4].join(",");
+        const entry = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0, saturation: 0 };
+        entry.r += r;
+        entry.g += g;
+        entry.b += b;
+        entry.saturation += saturation;
+        entry.count++;
+        buckets.set(key, entry);
+      }
+
+      let dominant = null, bestScore = -1;
+      for (const entry of buckets.values()) {
+        const score = entry.count * (0.5 + entry.saturation / entry.count);
+        if (score > bestScore) {
+          bestScore = score;
+          dominant = [Math.round(entry.r / entry.count), Math.round(entry.g / entry.count), Math.round(entry.b / entry.count)];
+        }
+      }
+
+      if (dominant) {
+        const [r, g, b] = dominant;
+        root.style.setProperty("--cover-rgb", `${r}, ${g}, ${b}`);
+        const accent = [r, g, b].map(channel => Math.round(channel + (255 - channel) * 0.42));
+        root.style.setProperty("--cover-accent", `rgb(${accent.join(", ")})`);
+      }
+    } catch (e) {
+      // Se o CDN bloquear a leitura pelo canvas, a imagem desfocada ainda será exibida.
+    }
+  };
+  image.src = parsedUrl.href;
+}
+
 const SPOTIFY_PULSE_HTML = `
   <div class="spotify-pulse-wrap">
     <div class="spotify-pulse-box">
