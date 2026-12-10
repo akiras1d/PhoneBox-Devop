@@ -50,6 +50,8 @@
   }
 
   .location { min-width: 0; }
+  .location-main { display: flex; align-items: center; gap: 9px; }
+  .location-pin { width: 25px; height: 25px; flex: 0 0 auto; fill: var(--weather-accent); filter: drop-shadow(0 0 8px rgba(30,215,96,.28)); }
   .eyebrow {
     color: var(--weather-accent);
     font-size: clamp(9px, 2.5vw, 11px);
@@ -92,16 +94,29 @@
     flex: 1;
     position: relative;
     min-height: 0;
-    padding: 5px clamp(10px, 3vw, 16px) 8px;
+    min-width: 0;
+    margin: 5px clamp(10px, 3vw, 16px) 8px;
+    overflow: hidden;
   }
   .page {
+    position: absolute;
+    inset: 0;
     display: none;
     width: 100%;
     height: 100%;
     min-height: 0;
     flex-direction: column;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 260ms ease, transform 260ms cubic-bezier(.2,.7,.2,1);
+    pointer-events: none;
   }
-  .page.active { display: flex; }
+  .page.active { display: flex; opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .page.active.page-entering { opacity: 0; transform: translateX(10px); pointer-events: none; }
+  .page.active.page-leaving { opacity: 0; transform: translateX(-10px); pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .page { transition-duration: 1ms; }
+  }
 
   .current-card {
     flex: 1;
@@ -206,20 +221,71 @@
   .forecast-list::-webkit-scrollbar { width: 4px; }
   .forecast-list::-webkit-scrollbar-thumb { background: #41454b; border-radius: 4px; }
 
-  .hour-row, .day-row {
+  .hourly-viewport {
+    flex: 1;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: 16px;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+  .hourly-viewport::-webkit-scrollbar { display: none; }
+  .hourly-track {
+    height: 100%;
+    min-height: 150px;
+    display: flex;
+    align-items: stretch;
+    gap: 9px;
+    padding: 2px 2px 8px;
+    width: max-content;
+  }
+  .hour-card {
+    width: clamp(74px, 21vw, 92px);
+    flex: 0 0 clamp(74px, 21vw, 92px);
+    min-height: 142px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 7px 10px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 17px;
+    background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
+    scroll-snap-align: start;
+  }
+  .hour-card.current {
+    border-color: rgba(30,215,96,.72);
+    background: linear-gradient(160deg, rgba(30,215,96,.18), rgba(255,255,255,.035));
+    box-shadow: inset 0 0 18px rgba(30,215,96,.08), 0 0 12px rgba(30,215,96,.10);
+  }
+  .hour-time { color: var(--text); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .hour-icon { font-size: 27px; line-height: 1; }
+  .hour-temp { color: var(--text); font-size: 21px; font-weight: 750; }
+  .hour-rain { color: #a8b4bb; font-size: 10px; white-space: nowrap; }
+  .hour-rain::before { content: '●'; margin-right: 4px; color: var(--weather-accent); font-size: 8px; }
+  .hourly-controls { display: flex; align-items: center; gap: 11px; padding: 5px 4px 2px; }
+  .hourly-arrow { width: 26px; height: 28px; flex: 0 0 auto; border: 0; background: transparent; color: var(--text); font-size: 25px; line-height: 1; cursor: pointer; }
+  .hourly-progress { height: 6px; flex: 1; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.13); }
+  .hourly-progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--weather-accent); transition: width .15s ease; }
+
+  .day-row {
     min-height: 54px;
     display: grid;
+    grid-template-columns: minmax(58px, 1fr) 30px minmax(62px, 1fr) minmax(72px, .9fr);
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     padding: 7px 10px;
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    margin-bottom: 5px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 13px;
+    background: rgba(255,255,255,.035);
   }
-  .hour-row { grid-template-columns: minmax(44px, .7fr) 30px minmax(80px, 1.4fr) minmax(42px, .7fr); }
-  .day-row { grid-template-columns: minmax(70px, 1fr) 30px minmax(72px, 1fr) minmax(52px, .7fr); }
-  .row-time, .row-day { color: var(--text); font-size: 12px; font-weight: 650; }
+  .row-day { color: var(--text); font-size: 12px; font-weight: 650; }
   .row-icon { text-align: center; font-size: 21px; }
-  .row-condition { min-width: 0; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-  .row-temp { color: var(--text); font-size: 14px; font-weight: 750; text-align: right; white-space: nowrap; }
+  .row-condition { min-width: 0; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .row-temp { color: var(--text); font-size: 12px; font-weight: 750; text-align: right; white-space: nowrap; }
   .row-temp small { color: var(--muted); font-size: 11px; font-weight: 500; }
 
   .page-nav {
@@ -277,8 +343,10 @@
   <main class="weather-shell" id="weather-shell">
     <header class="topbar">
       <div class="location">
-        <div class="eyebrow">Previsão do tempo</div>
-        <div class="city">Valparaíso, SP</div>
+        <div class="location-main">
+          <svg class="location-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+          <div><div class="eyebrow">Previsão do tempo</div><div class="city">Valparaíso, SP</div></div>
+        </div>
         <div class="updated" id="updated">Buscando condições atuais...</div>
       </div>
       <button class="refresh" id="refresh" type="button" aria-label="Atualizar previsão" title="Atualizar previsão">
@@ -310,8 +378,15 @@
       </section>
 
       <section class="page" data-page="1" aria-label="Previsão por hora">
-        <div class="list-heading"><strong>Próximas 24 horas</strong><span>Temperatura e chuva</span></div>
-        <div class="forecast-list" id="hourly-list"><div class="empty">Carregando previsão horária...</div></div>
+        <div class="list-heading"><strong>Previsão por hora</strong><span>Próximas 24 horas</span></div>
+        <div class="hourly-viewport" id="hourly-viewport" aria-label="Cartões de previsão horária">
+          <div class="hourly-track" id="hourly-list"><div class="empty">Carregando previsão horária...</div></div>
+        </div>
+        <div class="hourly-controls">
+          <button class="hourly-arrow" id="hourly-prev" type="button" aria-label="Horas anteriores">‹</button>
+          <div class="hourly-progress" aria-hidden="true"><div class="hourly-progress-fill" id="hourly-progress-fill"></div></div>
+          <button class="hourly-arrow" id="hourly-next" type="button" aria-label="Próximas horas">›</button>
+        </div>
       </section>
 
       <section class="page" data-page="2" aria-label="Previsão semanal">
@@ -336,6 +411,7 @@
   let activePage = 0;
   let isLoading = false;
   let touchStartX = null;
+  const pageTransitionTimers = new Map();
 
   function describeWeather(code) {
     if (code === 0) return { label: 'Céu limpo', icon: '☀️' };
@@ -351,12 +427,39 @@
   }
 
   function setPage(index) {
-    activePage = (index + 3) % 3;
-    document.querySelectorAll('.page').forEach(function(page) {
-      const active = Number(page.dataset.page) === activePage;
-      page.classList.toggle('active', active);
-      page.setAttribute('aria-hidden', String(!active));
-    });
+    const nextPageIndex = (index + 3) % 3;
+    if (nextPageIndex === activePage) return;
+
+    const previousIndex = activePage;
+    const previousPage = document.querySelector('.page[data-page="' + previousIndex + '"]');
+    const nextPage = document.querySelector('.page[data-page="' + nextPageIndex + '"]');
+    activePage = nextPageIndex;
+
+    if (nextPage) {
+      const pendingCleanup = pageTransitionTimers.get(nextPage);
+      if (pendingCleanup) clearTimeout(pendingCleanup);
+      pageTransitionTimers.delete(nextPage);
+      nextPage.classList.remove('page-leaving');
+      nextPage.classList.add('active', 'page-entering');
+      nextPage.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(function() { nextPage.classList.remove('page-entering'); });
+    }
+
+    if (previousPage && previousPage !== nextPage) {
+      previousPage.classList.remove('page-entering');
+      previousPage.classList.add('active', 'page-leaving');
+      previousPage.setAttribute('aria-hidden', 'true');
+      const oldCleanup = pageTransitionTimers.get(previousPage);
+      if (oldCleanup) clearTimeout(oldCleanup);
+      const timer = setTimeout(function() {
+        if (Number(previousPage.dataset.page) !== activePage) {
+          previousPage.classList.remove('active', 'page-leaving');
+        }
+        pageTransitionTimers.delete(previousPage);
+      }, 300);
+      pageTransitionTimers.set(previousPage, timer);
+    }
+
     document.querySelectorAll('.page-tab').forEach(function(tab) {
       const active = Number(tab.dataset.target) === activePage;
       tab.classList.toggle('active', active);
@@ -372,6 +475,11 @@
   });
 
   document.getElementById('pages').addEventListener('touchstart', function(event) {
+    const target = event.target;
+    if (target && target.closest && target.closest('.hourly-viewport')) {
+      touchStartX = null;
+      return;
+    }
     if (event.changedTouches && event.changedTouches.length) touchStartX = event.changedTouches[0].clientX;
   }, { passive: true });
 
@@ -381,6 +489,23 @@
     if (Math.abs(delta) > 55) setPage(activePage + (delta < 0 ? 1 : -1));
     touchStartX = null;
   }, { passive: true });
+
+  function updateHourlyProgress() {
+    const viewport = document.getElementById('hourly-viewport');
+    const fill = document.getElementById('hourly-progress-fill');
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+    const progress = maxScroll > 0 ? (viewport.scrollLeft / maxScroll) * 100 : 100;
+    fill.style.width = Math.max(8, progress) + '%';
+  }
+
+  function scrollHourlyCards(direction) {
+    const viewport = document.getElementById('hourly-viewport');
+    viewport.scrollBy({ left: direction * viewport.clientWidth * 0.78, behavior: 'smooth' });
+  }
+
+  document.getElementById('hourly-viewport').addEventListener('scroll', updateHourlyProgress, { passive: true });
+  document.getElementById('hourly-prev').addEventListener('click', function() { scrollHourlyCards(-1); });
+  document.getElementById('hourly-next').addEventListener('click', function() { scrollHourlyCards(1); });
 
   function addForecastRow(container, className, values) {
     const row = document.createElement('div');
@@ -452,15 +577,34 @@
       const endIndex = Math.min(startIndex + 24, data.hourly.time.length);
       for (let i = startIndex; i < endIndex; i++) {
         const weather = describeWeather(data.hourly.weather_code[i]);
-        const timeLabel = i === startIndex ? 'Agora' : formatTime(data.hourly.time[i]);
-        const conditionLabel = 'Chuva ' + (data.hourly.precipitation_probability[i] || 0) + '%';
-        addForecastRow(hourlyList, 'hour-row', [
-          timeLabel,
-          weather.icon,
-          conditionLabel,
-          Math.round(data.hourly.temperature_2m[i]) + '°'
-        ]);
+        const card = document.createElement('article');
+        card.className = 'hour-card' + (i === startIndex ? ' current' : '');
+
+        const time = document.createElement('div');
+        time.className = 'hour-time';
+        time.textContent = i === startIndex ? 'AGORA' : formatTime(data.hourly.time[i]);
+
+        const icon = document.createElement('div');
+        icon.className = 'hour-icon';
+        icon.textContent = weather.icon;
+        icon.setAttribute('aria-label', weather.label);
+
+        const temperature = document.createElement('div');
+        temperature.className = 'hour-temp';
+        temperature.textContent = Math.round(data.hourly.temperature_2m[i]) + '°';
+
+        const rain = document.createElement('div');
+        rain.className = 'hour-rain';
+        rain.textContent = (data.hourly.precipitation_probability[i] || 0) + '%';
+
+        card.appendChild(time);
+        card.appendChild(icon);
+        card.appendChild(temperature);
+        card.appendChild(rain);
+        hourlyList.appendChild(card);
       }
+      document.getElementById('hourly-viewport').scrollLeft = 0;
+      updateHourlyProgress();
 
       const dailyList = document.getElementById('daily-list');
       dailyList.textContent = '';
