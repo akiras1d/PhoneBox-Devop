@@ -352,7 +352,7 @@ async function loadContextTracks(context) {
   const metaRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}`);
   if (!metaRes.ok) throw new Error(await getPlaylistRequestError(metaRes, "Carregamento da playlist"));
   const meta = await metaRes.json();
-  const tracksRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}/tracks?limit=50`);
+  const tracksRes = await apiFetch(`https://api.spotify.com/v1/playlists/${id}/items?limit=50`);
   if (!tracksRes.ok) throw new Error(await getPlaylistRequestError(tracksRes, "Carregamento das faixas"));
   const tracksData = await tracksRes.json();
   const items = (tracksData.items || []).map(item => item.track || item.item).filter(track => track?.id);
