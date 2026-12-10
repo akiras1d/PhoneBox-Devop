@@ -21,12 +21,13 @@ Os arquivos `playlist-spotify-widget.html` e `lyrics-spotify-widget.html` renova
 Substitua `SEU_CLIENT_ID` pelo Client ID. O valor de `redirect_uri` nesta URL precisa ser o mesmo URI cadastrado no Dashboard e usado na troca do código. A URL abaixo corresponde ao callback `http://127.0.0.1:8888/callback`:
 
 ```text
-https://accounts.spotify.com/authorize?client_id=SEU_CLIENT_ID&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8888%2Fcallback&scope=user-read-currently-playing%20user-read-playback-state%20user-modify-playback-state%20playlist-read-private
+https://accounts.spotify.com/authorize?client_id=SEU_CLIENT_ID&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8888%2Fcallback&scope=user-read-currently-playing%20user-read-playback-state%20user-modify-playback-state%20playlist-read-private%20playlist-read-collaborative
 ```
 
-1. Abra a URL montada no navegador e aceite as permissões solicitadas.
-2. O navegador tentará abrir o callback local. Se o PhoneBox não estiver escutando esse endereço, a página pode mostrar erro; nesse caso, copie da barra de endereços o parâmetro `code` da URL de callback.
-3. Use o valor de `code` imediatamente. Ele é temporário e de uso único; não é o refresh token.
+1. Abra a URL montada no navegador e aceite as permissões solicitadas, incluindo leitura de playlists privadas e colaborativas.
+2. Se estiver reaproveitando um app e um refresh token antigos, reautorize a conta com esses escopos e gere um novo refresh token. Atualizar só o access token não acrescenta permissões ao refresh token existente.
+3. O navegador tentará abrir o callback local. Se o PhoneBox não estiver escutando esse endereço, a página pode mostrar erro; nesse caso, copie da barra de endereços o parâmetro `code` da URL de callback.
+4. Use o valor de `code` imediatamente. Ele é temporário e de uso único; não é o refresh token.
 
 ### 3. Trocar o código por um refresh token no PowerShell
 
