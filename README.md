@@ -47,6 +47,37 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 ![Demonstração do Relógio & Bento Dashboard](./assets/images/clock-demo.png)
 
+### Previsão do tempo
+
+**Identificador:** weather-forecast  
+**Código:** [weather-forecast.html](./widgets/html/weather-forecast.html)  
+**Tecnologias:** HTML5, CSS3, JavaScript e API Open-Meteo.
+
+#### Funcionalidades
+
+- Organiza a previsão em três páginas: condições atuais, próximas 24 horas e próximos 7 dias.
+- Na página atual, mostra temperatura, condição, sensação térmica, máximas e mínimas do dia, probabilidade máxima de chuva, umidade e velocidade do vento.
+- Na página por hora, lista temperatura, condição e probabilidade de chuva para cada hora disponível nas próximas 24 horas.
+- Na página semanal, mostra condição, probabilidade de chuva e temperaturas máxima e mínima de cada dia.
+- Permite trocar de página pelos botões inferiores ou deslizando horizontalmente.
+- Oferece atualização manual e consulta automática a cada 30 minutos.
+
+#### Configurações utilizadas
+
+- Usa coordenadas fixas de Valparaíso, SP (latitude -21.2267, longitude -50.8675) e fuso horário America/Sao_Paulo.
+- Consulta a API Open-Meteo diretamente, sem chave de API ou proxy.
+- Mantém o fundo externo transparente e usa uma superfície escura translúcida com bordas discretas, compatível com os demais widgets.
+
+#### Tipografia
+
+- Usa fontes sem serifa do sistema: Apple system, BlinkMacSystemFont, Segoe UI, Roboto e Helvetica/Arial.
+
+#### Pré-requisitos no PhoneBox
+
+- Campo de widget HTML personalizado com suporte a JavaScript e acesso à internet.
+- A API Open-Meteo deve estar acessível pela conexão do dispositivo.
+- Não exige credenciais, conta Spotify, proxy local ou túnel ADB.
+
 ### Sessão do GitHub
 
 **Identificador:** `github-session`  
