@@ -174,92 +174,14 @@ let accessToken = "";
 let currentTrackId = "";
 
 let spotifyRetryAt = 0;
+let spotifyRateLimitBlocked = false;
 
 function getRateLimitMessage() {
+  if (spotifyRateLimitBlocked) {
+    return "Limite Spotify (429). Retry-After indisponível; consultas pausadas. Consulte o prazo no PowerShell e reabra o widget depois.";
+  }
   const seconds = Math.max(0, Math.ceil((spotifyRetryAt - Date.now()) / 1000));
   return `Limite de requisições Spotify (429). Nova tentativa em aproximadamente ${seconds}s.`;
-}
-let parsedLyrics = [];
-
-let coverThemeRequest = 0;
-
-function setCoverTheme(imageUrl) {
-  const requestId = ++coverThemeRequest;
-  const root = document.documentElement;
-  root.style.setProperty("--cover-rgb", "30, 215, 96");
-  root.style.setProperty("--cover-accent", "#1ed760");
-  root.style.setProperty("--cover-art", "none");
-
-  if (!imageUrl) return;
-
-  let parsedUrl;
-  try {
-    parsedUrl = new URL(imageUrl);
-    const hostAllowed = parsedUrl.hostname.endsWith(".scdn.co") ||
-      parsedUrl.hostname.endsWith(".spotifycdn.com");
-    if (parsedUrl.protocol !== "https:" || !hostAllowed) return;
-  } catch (e) {
-    return;
-  }
-
-  root.style.setProperty("--cover-art", `url("${parsedUrl.href}")`);
-
-  const image = new Image();
-  image.crossOrigin = "anonymous";
-  image.onload = () => {
-    if (requestId !== coverThemeRequest) return;
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = 32;
-      canvas.height = 32;
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      context.drawImage(image, 0, 0, 32, 32);
-      const pixels = context.getImageData(0, 0, 32, 32).data;
-      const buckets = new Map();
-
-      for (let i = 0; i < pixels.length; i += 4) {
-        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-        const max = Math.max(r, g, b), min = Math.min(r, g, b);
-        const saturation = max === 0 ? 0 : (max - min) / max;
-        const luminance = (r * 0.2126 + g * 0.7152 + b * 0.0722);
-
-        if (pixels[i + 3] < 180 || saturation < 0.22 || luminance < 28 || luminance > 238) continue;
-
-        const key = [r >> 4, g >> 4, b >> 4].join(",");
-        const entry = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0, saturation: 0 };
-        entry.r += r;
-        entry.g += g;
-        entry.b += b;
-        entry.saturation += saturation;
-        entry.count++;
-        buckets.set(key, entry);
-      }
-
-      let dominant = null, bestScore = -1;
-      for (const entry of buckets.values()) {
-        const averageSaturation = entry.saturation / entry.count;
-        const score = entry.count * (0.5 + averageSaturation);
-        if (score > bestScore) {
-          bestScore = score;
-          dominant = [
-            Math.round(entry.r / entry.count),
-            Math.round(entry.g / entry.count),
-            Math.round(entry.b / entry.count)
-          ];
-        }
-      }
-
-      if (dominant) {
-        const [r, g, b] = dominant;
-        root.style.setProperty("--cover-rgb", `${r}, ${g}, ${b}`);
-        const accent = [r, g, b].map(channel => Math.round(channel + (255 - channel) * 0.42));
-        root.style.setProperty("--cover-accent", `rgb(${accent.join(", ")})`);
-      }
-    } catch (e) {
-      // Se o CDN bloquear leitura da imagem pelo canvas, o fundo desfocado da capa ainda será usado.
-    }
-  };
-  image.src = parsedUrl.href;
 }
 
 async function refreshAccessToken() {
@@ -290,6 +212,7 @@ async function apiFetch(url, options = {}) {
     options.headers["Authorization"] = `Bearer ${accessToken}`;
     res = await fetch(url, options);
   }
+  if (res.status === 429) throw new Error(spotifyHttpError(res, "Spotify API"));
   return res;
 }
 
@@ -353,17 +276,25 @@ function showPlaybackStatus(message) {
 
 function spotifyHttpError(res, action) {
   if (res.status === 429) {
-    const retryAfter = Number(res.headers.get("Retry-After"));
-    const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
-      ? retryAfter * 1000
-      : 5 * 60 * 1000;
-    spotifyRetryAt = Date.now() + waitMs;
+    const retryAfterHeader = res.headers.get("Retry-After");
+    const retryAfter = Number(retryAfterHeader);
+    if (retryAfterHeader && Number.isFinite(retryAfter) && retryAfter > 0) {
+      spotifyRetryAt = Date.now() + retryAfter * 1000;
+      spotifyRateLimitBlocked = false;
+    } else {
+      spotifyRetryAt = 0;
+      spotifyRateLimitBlocked = true;
+    }
     return getRateLimitMessage();
   }
   return `${action} HTTP ${res.status}`;
 }
 
 async function syncPlayback() {
+  if (spotifyRateLimitBlocked) {
+    showPlaybackStatus(getRateLimitMessage());
+    return;
+  }
   if (spotifyRetryAt > Date.now()) {
     showPlaybackStatus(getRateLimitMessage());
     return;
@@ -372,7 +303,7 @@ async function syncPlayback() {
     const res = await apiFetch("https://api.spotify.com/v1/me/player/currently-playing");
     if (res.status === 204) {
       spotifyRetryAt = 0;
-
+      spotifyRateLimitBlocked = false;
       currentTrackId = "";
       parsedLyrics = [];
       showPlaybackStatus("Aguardando reprodução...");
@@ -380,7 +311,7 @@ async function syncPlayback() {
     }
     if (!res.ok) throw new Error(spotifyHttpError(res, "API de reprodução"));
     spotifyRetryAt = 0;
-
+    spotifyRateLimitBlocked = false;
     const data = await res.json();
     if (!data.item) {
       showPlaybackStatus("Aguardando reprodução...");
@@ -429,7 +360,7 @@ async function syncPlayback() {
 
 refreshAccessToken().then(() => {
   syncPlayback();
-  setInterval(syncPlayback, 5000);
+  setInterval(syncPlayback, 10000);
   setInterval(refreshAccessToken, 50 * 60 * 1000);
 }).catch(e => showPlaybackStatus(`Falha na autenticação Spotify: ${e.message || "verifique a conexão"}`));
 </script>
