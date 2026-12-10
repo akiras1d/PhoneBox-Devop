@@ -417,6 +417,129 @@
     .hour-card { padding-top: 3px; padding-bottom: 3px; }
     .day-row { min-height: 35px; }
   }
+
+  /* Layout alinhado às referências visuais */
+  .topbar { padding: 10px clamp(14px, 4vw, 22px) 8px; }
+  .eyebrow { display:none; }
+  .city { margin:0; font-size:clamp(15px,4.4vw,20px); font-weight:800; letter-spacing:.5px; }
+  .updated { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+  .refresh { width:36px; height:36px; border:0; background:transparent; }
+  .refresh svg { width:22px; height:22px; }
+  .current-card { justify-content:flex-start; gap:0; padding:clamp(14px,4vw,24px); background:radial-gradient(ellipse at 88% 10%,rgba(30,215,96,.14),transparent 50%),var(--weather-card); }
+  .current-main { flex:0 0 auto; }
+  .temperature { font-size:clamp(58px,19vw,94px); letter-spacing:-5px; }
+  .condition { margin-top:6px; font-size:clamp(17px,4.5vw,21px); }
+  .feels { font-size:clamp(13px,3.5vw,16px); }
+  .condition-icon { width:clamp(58px,17vw,94px); height:clamp(58px,17vw,94px); }
+  .current-stats { margin-top:clamp(16px,4vh,28px); gap:8px; }
+  .stat { min-height:88px; display:flex; flex-direction:column; justify-content:center; padding:9px 10px; border-color:rgba(255,255,255,.12); border-radius:14px; background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025)); }
+  .stat-icon { width:21px; height:21px; margin:0 auto 5px; fill:none; stroke:var(--weather-accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .stat-label { text-align:center; letter-spacing:.3px; }
+  .stat-value { margin-top:3px; text-align:center; font-size:clamp(15px,4vw,19px); }
+  .sun-times { flex:0 0 auto; min-height:52px; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; padding:8px 10px; border:1px solid rgba(255,255,255,.1); border-radius:13px; background:linear-gradient(120deg,rgba(255,255,255,.07),rgba(255,255,255,.025)); }
+  .detail-item { min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .detail-item + .detail-item { border-left:1px solid rgba(255,255,255,.1); }
+  .detail-item svg { width:22px; height:22px; flex:0 0 auto; fill:none; stroke:var(--weather-accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .detail-item span { min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .detail-item small { color:var(--muted); font-size:8px; font-weight:700; letter-spacing:.5px; }
+  .detail-item strong { color:var(--text); font-size:13px; white-space:nowrap; }
+  .hourly-page { gap:0; }
+  .hourly-current { flex:0 0 auto; padding:4px 8px 9px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .hourly-current-main { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .hourly-current-temp { font-size:clamp(52px,15vw,78px); font-weight:300; line-height:.9; letter-spacing:-4px; }
+  .hourly-current-condition { margin-top:5px; font-size:clamp(15px,4.2vw,19px); font-weight:650; }
+  .hourly-current-feels { margin-top:2px; color:var(--muted); font-size:13px; }
+  .hourly-current-icon { width:clamp(56px,16vw,82px); height:clamp(56px,16vw,82px); flex:0 0 auto; }
+  .icon-heading { flex:0 0 auto; align-items:center; padding:9px 5px 8px; }
+  .icon-heading strong { display:flex; align-items:center; gap:9px; font-size:13px; letter-spacing:.8px; }
+  .icon-heading strong svg { width:20px; height:20px; flex:0 0 auto; fill:none; stroke:var(--weather-accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .icon-heading span { font-size:10px; }
+  .hourly-viewport { flex:1 1 auto; min-height:72px; }
+  .hourly-track { gap:7px; padding:1px 2px 5px; }
+  .hour-card { width:clamp(64px,17vw,82px); flex-basis:clamp(64px,17vw,82px); border-radius:14px; }
+  .hour-icon,.hour-icon .weather-svg { width:35px; height:35px; }
+  .hour-temp { font-size:19px; }
+  .hour-rain { display:inline-flex; align-items:center; gap:5px; }
+  .hour-rain::before { content:''; width:9px; height:12px; margin:0; display:inline-block; background:var(--weather-accent); clip-path:polygon(50% 0,10% 62%,7% 75%,12% 88%,23% 97%,50% 100%,77% 97%,88% 88%,93% 75%,90% 62%); }
+  .hourly-controls { padding-top:3px; }
+  .day-row { min-height:42px; grid-template-columns:minmax(58px,.9fr) 32px minmax(44px,.55fr) minmax(78px,.85fr); gap:7px; padding:5px 9px; margin-bottom:4px; border-radius:11px; background:linear-gradient(110deg,rgba(255,255,255,.06),rgba(255,255,255,.025)); }
+  .row-day { font-size:13px; }
+  .row-icon .weather-svg { width:27px; height:27px; }
+  .row-condition { color:var(--weather-accent); font-size:11px; text-align:center; }
+  .rain-mark { display:inline-block; width:9px; height:12px; margin-right:4px; vertical-align:-1px; background:var(--weather-accent); clip-path:polygon(50% 0,10% 62%,7% 75%,12% 88%,23% 97%,50% 100%,77% 97%,88% 88%,93% 75%,90% 62%); }
+  .row-temp { font-size:13px; }
+  .row-temp small { margin-left:3px; font-size:11px; }
+  .daily-page .icon-heading { padding:7px 5px 9px; }
+  .daily-page .forecast-list { overflow-y:hidden; }
+  .page-nav { gap:0; padding:4px clamp(10px,3vw,16px) 8px; }
+  .page-tab { position:relative; min-height:38px; border:0; border-radius:0; font-size:12px; text-transform:uppercase; }
+  .page-tab.active { background:transparent; color:var(--weather-accent); }
+  .page-tab.active::after { content:''; position:absolute; left:30%; right:30%; bottom:0; height:3px; border-radius:9px; background:var(--weather-accent); box-shadow:0 0 10px rgba(30,215,96,.45); }
+  @media(max-width:420px) {
+    .topbar { padding:8px 11px 5px; }
+    .city { font-size:clamp(14px,4vw,17px); }
+    .current-card { padding:12px; }
+    .current-stats { margin-top:14px; gap:5px; }
+    .stat { min-height:73px; padding:6px 4px; }
+    .stat-icon { width:17px; height:17px; margin-bottom:3px; }
+    .stat-label { font-size:8px; }
+    .sun-times { min-height:44px; margin-top:8px; padding:5px; }
+    .detail-item { gap:5px; }
+    .detail-item svg { width:18px; height:18px; }
+    .detail-item strong { font-size:11px; }
+    .hourly-current { padding:2px 7px 7px; }
+    .hourly-current-temp { font-size:clamp(45px,14vw,62px); }
+    .hourly-current-condition { font-size:15px; }
+    .hourly-current-feels { font-size:11px; }
+    .hourly-current-icon { width:52px; height:52px; }
+    .icon-heading { padding:6px 3px; }
+    .icon-heading strong { font-size:11px; gap:6px; }
+    .icon-heading strong svg { width:17px; height:17px; }
+    .icon-heading span { font-size:9px; }
+    .hour-card { width:clamp(62px,18vw,72px); flex-basis:clamp(62px,18vw,72px); padding-left:4px; padding-right:4px; }
+    .hour-icon,.hour-icon .weather-svg { width:30px; height:30px; }
+    .hour-temp { font-size:17px; }
+    .day-row { min-height:39px; grid-template-columns:minmax(49px,.8fr) 27px minmax(42px,.5fr) minmax(71px,.85fr); gap:5px; padding:4px 6px; }
+    .row-day,.row-temp { font-size:11px; }
+    .row-icon .weather-svg { width:24px; height:24px; }
+    .row-condition { font-size:10px; }
+    .row-temp small { font-size:10px; }
+    .page-tab { min-height:34px; font-size:10px; }
+  }
+  @media(max-height:520px) {
+    .current-card { padding:8px 10px; }
+    .temperature { font-size:clamp(42px,13vh,62px); }
+    .condition-icon { width:clamp(40px,12vh,58px); height:clamp(40px,12vh,58px); }
+    .current-stats { margin-top:7px; }
+    .stat { min-height:57px; padding:4px; }
+    .stat-icon { width:15px; height:15px; margin-bottom:2px; }
+    .sun-times { min-height:37px; margin-top:5px; }
+    .hourly-current-temp { font-size:45px; }
+    .hourly-current-icon { width:44px; height:44px; }
+    .hourly-current { padding-bottom:5px; }
+    .icon-heading { padding:4px 3px; }
+    .hourly-viewport { min-height:62px; }
+    .hour-card { padding-top:4px; padding-bottom:4px; }
+    .day-row { min-height:35px; margin-bottom:3px; }
+    .daily-page .icon-heading { padding-top:3px; padding-bottom:5px; }
+    .page-nav { padding-top:2px; padding-bottom:4px; }
+    .page-tab { min-height:29px; }
+  }
+  @media(max-height:380px) {
+    .current-card { padding:6px; }
+    .temperature { font-size:38px; }
+    .current-stats { margin-top:4px; }
+    .stat { min-height:50px; }
+    .sun-times { min-height:32px; margin-top:3px; }
+    .detail-item small { font-size:7px; }
+    .detail-item strong { font-size:9px; }
+    .hourly-current { padding:0 5px 4px; }
+    .hourly-current-temp { font-size:37px; }
+    .hourly-current-icon { width:36px; height:36px; }
+    .hourly-current-condition { font-size:13px; }
+    .hourly-current-feels { font-size:10px; }
+  }
+
 </style>
 </head>
 <body>
@@ -425,7 +548,7 @@
       <div class="location">
         <div class="location-main">
           <svg class="location-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
-          <div><div class="eyebrow">Previsão do tempo</div><div class="city">Valparaíso, SP</div></div>
+          <div class="city">VALPARAÍSO, SP</div>
         </div>
         <div class="updated" id="updated">Buscando condições atuais...</div>
       </div>
@@ -446,19 +569,23 @@
             <div class="condition-icon" id="current-icon" aria-hidden="true"></div>
           </div>
           <div class="current-stats">
-            <div class="stat"><div class="stat-label">Máxima</div><div class="stat-value" id="today-high">--°</div></div>
-            <div class="stat"><div class="stat-label">Mínima</div><div class="stat-value" id="today-low">--°</div></div>
-            <div class="stat"><div class="stat-label">Chuva</div><div class="stat-value" id="today-rain">--%</div></div>
+            <div class="stat"><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"/><path d="M11 8v9"/></svg><div class="stat-label">MÁX</div><div class="stat-value" id="today-high">--°</div></div>
+            <div class="stat"><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"/><path d="M11 8v9"/></svg><div class="stat-label">MÍN</div><div class="stat-value" id="today-low">--°</div></div>
+            <div class="stat"><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 4.2-6 7.3-6 11a6 6 0 0 0 12 0c0-3.7-3-6.8-6-11Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg><div class="stat-label">CHUVA</div><div class="stat-value" id="today-rain">--%</div></div>
           </div>
           <div class="sun-times">
-            <span id="humidity">Umidade --%</span>
-            <span id="wind">Vento -- km/h</span>
+            <div class="detail-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 4.2-6 7.3-6 11a6 6 0 0 0 12 0c0-3.7-3-6.8-6-11Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg><span><small>UMIDADE</small><strong id="humidity">--%</strong></span></div>
+            <div class="detail-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></svg><span><small>VENTO</small><strong id="wind">-- km/h</strong></span></div>
           </div>
         </div>
       </section>
 
-      <section class="page" data-page="1" aria-label="Previsão por hora">
-        <div class="list-heading"><strong>Previsão por hora</strong><span>Próximas 24 horas</span></div>
+      <section class="page hourly-page" data-page="1" aria-label="Previsão por hora">
+        <div class="hourly-current"><div class="hourly-current-main">
+          <div><div class="hourly-current-temp" id="hourly-current-temp">--°</div><div class="hourly-current-condition" id="hourly-current-condition">Carregando clima...</div><div class="hourly-current-feels" id="hourly-current-feels">Sensação --°</div></div>
+          <div class="hourly-current-icon" id="hourly-current-icon" aria-hidden="true"></div>
+        </div></div>
+        <div class="list-heading icon-heading"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>PREVISÃO POR HORA</strong><span>Próximas 24 horas</span></div>
         <div class="hourly-viewport" id="hourly-viewport" aria-label="Cartões de previsão horária">
           <div class="hourly-track" id="hourly-list"><div class="empty">Carregando previsão horária...</div></div>
         </div>
@@ -469,8 +596,8 @@
         </div>
       </section>
 
-      <section class="page" data-page="2" aria-label="Previsão semanal">
-        <div class="list-heading"><strong>Próximos 7 dias</strong><span>Máxima / mínima</span></div>
+      <section class="page daily-page" data-page="2" aria-label="Previsão semanal">
+        <div class="list-heading icon-heading"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="16" rx="2"/><path d="M8 3v5M16 3v5M4 10h16"/></svg>PREVISÃO PARA 7 DIAS</strong></div>
         <div class="forecast-list" id="daily-list"><div class="empty">Carregando previsão semanal...</div></div>
       </section>
     </section>
@@ -620,10 +747,9 @@
       const cell = document.createElement('div');
       cell.className = index === 0 ? (className === 'day-row' ? 'row-day' : 'row-time') :
         (index === 1 ? 'row-icon' : (index === 2 ? 'row-condition' : 'row-temp'));
-      cell.textContent = value;
-      if (index === 1) {
+      if (index >= 1) {
         cell.innerHTML = value;
-        cell.setAttribute('aria-hidden', 'true');
+        if (index === 1) cell.setAttribute('aria-hidden', 'true');
       } else {
         cell.textContent = value;
       }
@@ -633,15 +759,22 @@
   }
 
   function formatTime(value) {
-    const match = String(value).match(/T(\d{2}:\d{2})/);
-    return match ? match[1] : '--:--';
+    const match = String(value).match(/T(\d{2}):\d{2}/);
+    return match ? match[1] + 'h' : '--h';
   }
 
   function formatDay(value, index) {
     if (index === 0) return 'Hoje';
-    if (index === 1) return 'Amanhã';
     const date = new Date(value + 'T12:00:00');
     return date.toLocaleDateString('pt-BR', { weekday: 'short', timeZone: WEATHER_TIMEZONE }).replace('.', '');
+  }
+
+  function rainChanceMarkup(value) {
+    return '<span class="rain-mark" aria-hidden="true"></span>' + value + '%';
+  }
+
+  function temperatureRangeMarkup(high, low) {
+    return Math.round(high) + '° <small>/ ' + Math.round(low) + '°</small>';
   }
 
   async function fetchWeather() {
@@ -675,6 +808,10 @@
       document.getElementById('current-condition').textContent = today.label;
       document.getElementById('current-feels').textContent = 'Sensação de ' + Math.round(current.apparent_temperature) + '°';
       document.getElementById('current-icon').innerHTML = weatherIconMarkup(current.weather_code);
+      document.getElementById('hourly-current-temp').textContent = Math.round(current.temperature_2m) + '°';
+      document.getElementById('hourly-current-condition').textContent = today.label;
+      document.getElementById('hourly-current-feels').textContent = 'Sensação ' + Math.round(current.apparent_temperature) + '°';
+      document.getElementById('hourly-current-icon').innerHTML = weatherIconMarkup(current.weather_code);
       document.getElementById('today-high').textContent = Math.round(data.daily.temperature_2m_max[0]) + '°';
       document.getElementById('today-low').textContent = Math.round(data.daily.temperature_2m_min[0]) + '°';
       document.getElementById('today-rain').textContent = (data.daily.precipitation_probability_max[0] || 0) + '%';
@@ -726,8 +863,8 @@
         addForecastRow(dailyList, 'day-row', [
           formatDay(data.daily.time[i], i),
           weatherIconMarkup(data.daily.weather_code[i]),
-          'Chuva ' + rain + '%',
-          Math.round(data.daily.temperature_2m_max[i]) + '° / ' + Math.round(data.daily.temperature_2m_min[i]) + '°'
+          rainChanceMarkup(rain),
+          temperatureRangeMarkup(data.daily.temperature_2m_max[i], data.daily.temperature_2m_min[i])
         ]);
       }
 
