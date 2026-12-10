@@ -57,7 +57,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 - Organiza a previsão em três páginas: condições atuais, próximas 24 horas e próximos 7 dias.
 - Na página atual, mostra temperatura, condição, sensação térmica, máximas e mínimas do dia, probabilidade máxima de chuva, umidade e velocidade do vento.
-- Na página por hora, lista temperatura, condição e probabilidade de chuva para cada hora disponível nas próximas 24 horas.
+- Na página por hora, apresenta cartões em uma faixa horizontal com horário, ícone, temperatura e probabilidade de chuva para as próximas 24 horas. É possível percorrer a faixa por gesto, barra de progresso ou setas.
 - Na página semanal, mostra condição, probabilidade de chuva e temperaturas máxima e mínima de cada dia.
 - Permite trocar de página pelos botões inferiores ou deslizando horizontalmente.
 - Oferece atualização manual e consulta automática a cada 30 minutos.
