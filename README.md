@@ -66,6 +66,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 - Usa coordenadas fixas de Valparaíso, SP (latitude -21.2267, longitude -50.8675) e fuso horário America/Sao_Paulo.
 - Consulta a API Open-Meteo diretamente, sem chave de API ou proxy.
+- Ajusta cartões, textos e espaçamentos para painéis estreitos e baixos, mantendo as páginas utilizáveis em diferentes proporções.
 - Mantém o fundo externo transparente e usa uma superfície escura translúcida com bordas discretas, compatível com os demais widgets.
 
 #### Tipografia
