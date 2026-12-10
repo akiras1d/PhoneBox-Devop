@@ -234,7 +234,7 @@
   .hourly-viewport::-webkit-scrollbar { display: none; }
   .hourly-track {
     height: 100%;
-    min-height: 150px;
+    min-height: 0;
     display: flex;
     align-items: stretch;
     gap: 9px;
@@ -242,14 +242,15 @@
     width: max-content;
   }
   .hour-card {
-    width: clamp(74px, 21vw, 92px);
-    flex: 0 0 clamp(74px, 21vw, 92px);
-    min-height: 142px;
+    width: clamp(68px, 18vw, 92px);
+    height: 100%;
+    flex: 0 0 clamp(68px, 18vw, 92px);
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 7px 10px;
+    padding: clamp(7px, 2vh, 12px) 7px clamp(6px, 1.8vh, 10px);
     border: 1px solid rgba(255,255,255,.12);
     border-radius: 17px;
     background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
@@ -329,13 +330,87 @@
     text-align: center;
   }
 
-  @media (max-height: 380px) {
-    .topbar { padding-top: 7px; padding-bottom: 4px; }
+  @media (max-width: 420px) {
+    body { padding: 4px; }
+    .topbar { padding: 8px 11px 5px; }
+    .location-pin { width: 21px; height: 21px; }
+    .city { font-size: clamp(14px, 4vw, 17px); }
+    .updated { font-size: 9px; }
+    .pages { margin: 4px 8px 6px; }
+    .current-card { padding: clamp(10px, 3.5vw, 16px); border-radius: 16px; }
+    .current-main { gap: 6px; }
+    .temperature { font-size: clamp(42px, 17vw, 68px); letter-spacing: -3px; }
+    .condition-icon { font-size: clamp(38px, 14vw, 58px); }
+    .condition { margin-top: 6px; font-size: 14px; }
+    .feels { font-size: 11px; }
+    .current-stats { gap: 5px; margin-top: 14px; }
+    .stat { padding: 7px 6px; }
+    .stat-label { font-size: 8px; letter-spacing: .3px; }
+    .stat-value { font-size: clamp(12px, 3.7vw, 15px); }
+    .sun-times { margin-top: 9px; font-size: 10px; }
+    .list-heading { padding: 3px 3px 7px; }
+    .list-heading strong { font-size: 14px; }
+    .list-heading span { font-size: 9px; }
+    .hourly-track { gap: 7px; padding-bottom: 4px; }
+    .hour-card { flex-basis: clamp(68px, 23vw, 82px); width: clamp(68px, 23vw, 82px); padding-left: 5px; padding-right: 5px; }
+    .day-row {
+      grid-template-columns: minmax(42px, .75fr) 24px minmax(52px, .9fr) minmax(62px, .9fr);
+      gap: 5px;
+      padding: 6px 7px;
+      border-radius: 11px;
+    }
+    .row-day { font-size: 11px; }
+    .row-icon { font-size: 19px; }
+    .row-condition { font-size: 9px; }
+    .row-temp { font-size: 11px; }
+    .page-nav { gap: 3px; padding-left: 8px; padding-right: 8px; }
+    .page-tab { min-height: 31px; font-size: 10px; }
+  }
+
+  @media (max-height: 460px) {
+    body { padding: 4px; }
+    .topbar { padding: 5px 10px 2px; }
     .updated { display: none; }
-    .current-stats { margin-top: 12px; }
-    .stat { padding: 7px; }
-    .hour-row, .day-row { min-height: 43px; }
-    .page-nav { padding-top: 4px; padding-bottom: 5px; }
+    .location-pin { width: 19px; height: 19px; }
+    .city { margin-top: 1px; font-size: 15px; }
+    .pages { margin-top: 3px; margin-bottom: 5px; }
+    .current-card { padding: 8px 10px; border-radius: 15px; }
+    .temperature { font-size: clamp(38px, 12vh, 58px); letter-spacing: -2px; }
+    .condition-icon { font-size: clamp(36px, 13vh, 58px); }
+    .condition { margin-top: 3px; font-size: 13px; }
+    .feels { margin-top: 2px; font-size: 10px; }
+    .current-stats { gap: 5px; margin-top: 8px; }
+    .stat { padding: 5px; }
+    .stat-value { margin-top: 3px; font-size: 13px; }
+    .sun-times { margin-top: 6px; font-size: 9px; }
+    .list-heading { padding: 1px 3px 5px; }
+    .list-heading strong { font-size: 13px; }
+    .hourly-track { gap: 6px; padding-top: 0; padding-bottom: 3px; }
+    .hour-card { padding-top: 5px; padding-bottom: 5px; border-radius: 13px; }
+    .hour-time { font-size: 9px; }
+    .hour-icon { font-size: 21px; }
+    .hour-temp { font-size: 17px; }
+    .hour-rain { font-size: 9px; }
+    .hourly-controls { gap: 6px; padding-top: 2px; }
+    .hourly-arrow { width: 21px; height: 22px; font-size: 21px; }
+    .hourly-progress { height: 4px; }
+    .day-row { min-height: 40px; margin-bottom: 3px; padding-top: 4px; padding-bottom: 4px; }
+    .page-nav { padding-top: 3px; padding-bottom: 4px; }
+    .page-tab { min-height: 27px; }
+    .status { min-height: 9px; padding-bottom: 2px; font-size: 9px; }
+  }
+
+  @media (max-height: 340px) {
+    .temperature { font-size: 38px; }
+    .condition-icon { font-size: 35px; }
+    .current-stats { margin-top: 5px; }
+    .stat { padding: 3px 5px; }
+    .sun-times { margin-top: 4px; }
+    .hourly-viewport { min-height: 78px; }
+    .hour-icon { font-size: 18px; }
+    .hour-temp { font-size: 15px; }
+    .hour-card { padding-top: 3px; padding-bottom: 3px; }
+    .day-row { min-height: 35px; }
   }
 </style>
 </head>
