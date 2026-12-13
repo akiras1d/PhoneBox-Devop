@@ -401,13 +401,12 @@ async function fetchCloudflare(manual = false) {
         const branch = meta.branch || proj.production_branch || "main";
         const when = timeAgo(dep?.created_on);
 
-        const liveUrl = proj.subdomain ? `https://${proj.subdomain}` : "";
         const logsUrl = (accId && dep?.id)
           ? `https://dash.cloudflare.com/${accId}/pages/view/${proj.name}/${dep.id}`
           : `https://dash.cloudflare.com/${accId}/pages/view/${proj.name}`;
 
         html += `
-          <div class="deploy-card reveal-item" onclick="openInPC('${liveUrl}', '${proj.name}')">
+          <div class="deploy-card reveal-item" onclick="openInPC('${logsUrl}', '${proj.name}')">
             <div class="card-top">
               <div class="project-name">${proj.name}</div>
               <div class="badge ${st.cls}" onclick="event.stopPropagation(); openInPC('${logsUrl}', 'Logs')">
