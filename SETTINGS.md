@@ -196,15 +196,47 @@ Para confirmar que está ativo, abra `http://127.0.0.1:8787/` no navegador do co
 Ao iniciar, o proxy procura um dispositivo autorizado no ADB e cria o encaminhamento reverso da porta `8787`. Ele verifica a conexão a cada 30 segundos, inclusive quando os widgets ainda não conseguem acessar o proxy. Se houver um dispositivo USB autorizado, ele tem prioridade. Sem USB, o proxy usa o dispositivo ADB por Wi-Fi.
 
 - **USB:** habilite a depuração USB no celular, conecte o cabo e aceite a autorização do computador.
-- **Wi-Fi:** deixe o computador e o celular na mesma rede, habilite a **Depuração sem fio** do Android e faça o pareamento inicial do ADB com `adb pair IP:PORTA_DE_PAREAMENTO`. Se o ADB já conectar automaticamente, inicie o proxy com o comando da etapa anterior. Caso precise indicar o endereço, use o IP e a **porta de conexão** da tela principal de Depuração sem fio:
+#### Wi-Fi no Android e no PowerShell
 
-```powershell
-powershell -ExecutionPolicy Bypass -File "C:\PhoneBoxScripts\cf-proxy.ps1" -AdbWifiAddress "192.168.1.50:37123"
-```
+1. Conecte o celular e o computador à mesma rede. No Android, abra **Configurações → Sobre o telefone** e toque sete vezes em **Número da versão**. Em alguns aparelhos, esse item fica em **Informações do software**. Confirme o PIN se solicitado.
+2. Nas Configurações, procure **Opções do desenvolvedor → Depuração sem fio**. Ative a opção, abra a tela tocando no nome dela e autorize a rede atual se o Android pedir. Desconecte o cabo USB para verificar a conexão por Wi-Fi.
+3. Abra o PowerShell no Windows e confira se o Android Debug Bridge (ADB) está disponível:
 
-Com esse parâmetro, o proxy também tenta reconectar ao endereço informado. Se o Android mudar a porta de conexão, inicie o proxy com o endereço atualizado. O pareamento do aplicativo PhoneBox é independente do pareamento do ADB.
+   ~~~powershell
+   adb version
+   ~~~
 
-Se os widgets aguardarem o script local, confira a mensagem do ADB na janela do proxy. Quando o túnel estiver ativo, abra `http://127.0.0.1:8787/github` no navegador do celular para conferir se o proxy responde.
+   Se o comando não for encontrado, procure o executável incluído no PhoneBox ou instale o [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) e adicione sua pasta ao PATH. Para localizar a cópia do PhoneBox:
+
+   ~~~powershell
+   Get-ChildItem "$env:LOCALAPPDATA\PhoneBox" -Recurse -Filter adb.exe -ErrorAction SilentlyContinue
+   ~~~
+
+   Se usar o executável pelo caminho completo, substitua `adb` nos comandos abaixo por `& "C:\caminho\para\adb.exe"`, usando o caminho encontrado.
+4. No celular, toque em **Parear dispositivo com código**. Com essa janela aberta, copie o IP e a **porta de pareamento** e execute o comando abaixo, substituindo o endereço de exemplo. Digite o código exibido no celular quando o PowerShell pedir. Faça isso no primeiro uso ou após remover o pareamento. O pareamento no aplicativo PhoneBox é independente do ADB.
+
+   ~~~powershell
+   adb pair "192.168.1.50:35641"
+   ~~~
+5. Volte à tela principal de **Depuração sem fio** e localize **Endereço IP e porta**. Use esse endereço para a **conexão**. A porta pode ser diferente da usada no pareamento. Feche a instância anterior do proxy com **Ctrl+C** e execute o comando abaixo com o caminho do seu script e o endereço atual do Android:
+
+   ~~~powershell
+   powershell -ExecutionPolicy Bypass -File "C:\PhoneBoxScripts\cf-proxy.ps1" -AdbWifiAddress "192.168.1.50:37123"
+   ~~~
+
+   O script conecta o ADB e cria o túnel reverso da porta `8787`. Aguarde `ADB: Wi-Fi tunnel active` e mantenha o PowerShell aberto. Se mudar o IP ou a porta no Android, reinicie o proxy com o endereço atualizado.
+6. Abra `http://127.0.0.1:8787/github` no navegador **do celular**. Se aparecer JSON, a requisição chegou ao proxy. Se o JSON informar `401`, confira o token do GitHub no script local. Se a página exibir dados, recarregue o widget. Para verificar a Cloudflare, abra `http://127.0.0.1:8787/` no celular.
+
+Para diagnosticar a conexão ou ativar o túnel manualmente, abra outra janela do PowerShell e execute os comandos abaixo com a **porta de conexão** atual. Se `adb devices -l` listar o celular com outro identificador, copie esse identificador nos dois comandos com `-s`.
+
+~~~powershell
+adb connect "192.168.1.50:37123"
+adb devices -l
+adb -s "192.168.1.50:37123" reverse tcp:8787 tcp:8787
+adb -s "192.168.1.50:37123" reverse --list
+~~~
+
+O dispositivo deve aparecer com estado `device`, e a lista do túnel deve mostrar `tcp:8787 tcp:8787`. Se o proxy falhar ao registrar `http://127.0.0.1:8787/`, feche a janela antiga em que ele está rodando e tente iniciar uma única instância.
 
 Opcionalmente, crie um atalho na pasta de inicialização do Windows (`shell:startup`) apontando para:
 
