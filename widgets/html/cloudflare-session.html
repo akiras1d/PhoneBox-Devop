@@ -401,12 +401,13 @@ async function fetchCloudflare(manual = false) {
         const branch = meta.branch || proj.production_branch || "main";
         const when = timeAgo(dep?.created_on);
 
+        const deploymentUrl = typeof dep?.url === "string" && /^https:\/\/[a-z0-9.-]+\.pages\.dev\/?$/i.test(dep.url) ? dep.url : "";
         const logsUrl = (accId && dep?.id)
           ? `https://dash.cloudflare.com/${accId}/pages/view/${proj.name}/${dep.id}`
           : `https://dash.cloudflare.com/${accId}/pages/view/${proj.name}`;
 
         html += `
-          <div class="deploy-card reveal-item" onclick="openInPC('${logsUrl}', '${proj.name}')">
+          <div class="deploy-card reveal-item" onclick="'${deploymentUrl}' ? openInPC('${deploymentUrl}', '${proj.name}') : showToast('URL do deploy indisponível')">
             <div class="card-top">
               <div class="project-name">${proj.name}</div>
               <div class="badge ${st.cls}" onclick="event.stopPropagation(); openInPC('${logsUrl}', 'Logs')">
