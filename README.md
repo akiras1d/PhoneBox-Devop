@@ -2,6 +2,19 @@
 
 Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abaixo descreve o que o código atual faz, suas configurações e os pré-requisitos para executá-lo.
 
+## Download do agente PhoneBox
+
+O agente PhoneBox para Windows conecta o computador ao aplicativo PhoneBox no Android. Os widgets deste repositório são instalados pelo painel do aplicativo.
+
+**Instalador para Windows:** link de download pendente. Os arquivos deste repositório são os widgets e os scripts auxiliares.
+
+### Primeiros passos
+
+1. Instale e abra o agente PhoneBox no Windows.
+2. Abra o PhoneBox no Android e conecte o celular ao computador por USB ou faça o pareamento por Wi‑Fi pelo aplicativo.
+3. Escolha um dos [widgets disponíveis](#widgets), abra o arquivo HTML indicado na ficha e copie o código para um bloco HTML personalizado no PhoneBox.
+4. Para os widgets que consultam serviços externos, siga o [guia de configuração](./SETTINGS.md). O guia inclui as credenciais necessárias e o túnel ADB para as integrações que usam o proxy no Windows.
+
 ## Organização dos arquivos
 
 - `widgets/html/`: código HTML dos widgets.
