@@ -30,7 +30,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Relógio & Bento Dashboard
 
 **Identificador:** `card-time`  
-**Código:** [card-time.html](./widgets/html/card-time.html)  
+[![Ver código HTML](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/card-time.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript, SVG, Open-Meteo.
 
 #### Funcionalidades
@@ -67,7 +67,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Previsão do tempo
 
 **Identificador:** weather-forecast  
-**Código:** [weather-forecast.html](./widgets/html/weather-forecast.html)  
+[![Ver código HTML](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/weather-forecast.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript e API Open-Meteo.
 
 #### Funcionalidades
@@ -99,7 +99,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Sessão do GitHub
 
 **Identificador:** `github-session`  
-**Código:** [github-session.html](./widgets/html/github-session.html)  
+[![Ver código HTML](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/github-session.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript, GitHub REST API via proxy local.
 
 #### Funcionalidades
@@ -138,7 +138,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Sessões da Cloudflare
 
 **Identificador:** `cloudflare-session`  
-**Código:** [cloudflare-session.html](./widgets/html/cloudflare-session.html)  
+[![Ver código HTML](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/cloudflare-session.html)  
 **Proxy:** [cf-proxy.ps1](./scripts/powershell/cf-proxy.ps1)  
 **Tecnologias:** HTML5, CSS3, JavaScript e Cloudflare API via proxy local.
 
@@ -180,7 +180,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Playlist do Spotify
 
 **Identificador:** `playlist-spotify-widget`  
-**Código:** [playlist-spotify-widget.html](./widgets/html/playlist-spotify-widget.html)  
+[![Ver código HTML](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/playlist-spotify-widget.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript e Spotify Web API.
 
 #### Funcionalidades
@@ -217,7 +217,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Letras do Spotify
 
 **Identificador:** `lyrics-spotify-widget`  
-**Código:** [lyrics-spotify-widget.html](./widgets/html/lyrics-spotify-widget.html)  
+[![Ver código HTML](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/lyrics-spotify-widget.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript, Spotify Web API e LRCLIB.
 
 #### Funcionalidades
