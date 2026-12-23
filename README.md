@@ -228,7 +228,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 
 **Identificador:** `lyrics-spotify-widget`
 
-[![Lyrics Spotify Widget](https://img.shields.io/badge/Lyrics_Spotify_Widget-16a349?style=for-the-badge)](./widgets/html/lyrics-spotify-widget.html)
+[![Lyrics Spotify Widget](https://img.shields.io/badge/Lyrics_Spotify_Widget-8966c2?style=for-the-badge)](./widgets/html/lyrics-spotify-widget.html)
 
 **Tecnologias:** HTML5, CSS3, JavaScript, Spotify Web API e LRCLIB.
 
