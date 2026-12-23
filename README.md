@@ -30,7 +30,7 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Relógio & Bento Dashboard
 
 **Identificador:** `card-time`  
-[![Ver código HTML](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/card-time.html)  
+[![Card Time](https://img.shields.io/badge/Ver_c%C3%B3digo_HTML-0969DA?style=for-the-badge)](./widgets/html/card-time.html)  
 **Tecnologias:** HTML5, CSS3, JavaScript, SVG, Open-Meteo.
 
 #### Funcionalidades
