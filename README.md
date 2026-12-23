@@ -6,7 +6,11 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 O agente PhoneBox para Windows conecta o computador ao aplicativo PhoneBox no Android. Os widgets deste repositório são instalados pelo painel do aplicativo.
 
-**Instalador para Windows:** link de download pendente. Os arquivos deste repositório são os widgets e os scripts auxiliares.
+- [Projeto original do PhoneBox](https://github.com/ersinkoc/phonebox)
+- [Guia oficial em português](https://github.com/ersinkoc/phonebox/blob/main/docs/README.pt-BR.md)
+- [Versões e downloads do projeto original](https://github.com/ersinkoc/phonebox/releases)
+
+O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este repositório reúne widgets personalizados e scripts auxiliares para o PhoneBox.
 
 ### Primeiros passos
 
