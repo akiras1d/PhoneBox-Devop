@@ -69,7 +69,9 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Previsão do tempo
 
 **Identificador:** weather-forecast  
+
 [![Weather Forecast](https://img.shields.io/badge/Weather_Forecast-de720d?style=for-the-badge)](./widgets/html/weather-forecast.html)  
+
 **Tecnologias:** HTML5, CSS3, JavaScript e API Open-Meteo.
 
 #### Funcionalidades
@@ -101,7 +103,9 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 ### Sessão do GitHub
 
 **Identificador:** `github-session`  
+
 [![GitHub Session](https://img.shields.io/badge/GitHub_Session-121d2f?style=for-the-badge)](./widgets/html/github-session.html)  
+
 **Tecnologias:** HTML5, CSS3, JavaScript, GitHub REST API via proxy local.
 
 #### Funcionalidades
@@ -139,8 +143,10 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 
 ### Sessões da Cloudflare
 
-**Identificador:** `cloudflare-session`  
-[![Clouflare Session](https://img.shields.io/badge/Cloudflare_Session-de720d?style=for-the-badge)](./widgets/html/cloudflare-session.html)  
+**Identificador:** `cloudflare-session`
+
+[![Clouflare Session](https://img.shields.io/badge/Cloudflare_Session-de720d?style=for-the-badge)](./widgets/html/cloudflare-session.html)
+
 **Proxy:** [cf-proxy.ps1](./scripts/powershell/cf-proxy.ps1)  
 **Tecnologias:** HTML5, CSS3, JavaScript e Cloudflare API via proxy local.
 
@@ -181,8 +187,10 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 
 ### Playlist do Spotify
 
-**Identificador:** `playlist-spotify-widget`  
-[![Playlist Spotify Widget](https://img.shields.io/badge/Playlist_Spotify_Widget-207240?style=for-the-badge)](./widgets/html/playlist-spotify-widget.html)  
+**Identificador:** `playlist-spotify-widget`
+
+[![Playlist Spotify Widget](https://img.shields.io/badge/Playlist_Spotify_Widget-207240?style=for-the-badge)](./widgets/html/playlist-spotify-widget.html)
+
 **Tecnologias:** HTML5, CSS3, JavaScript e Spotify Web API.
 
 #### Funcionalidades
@@ -218,8 +226,10 @@ O PhoneBox foi criado por [Ersin Koç](https://github.com/ersinkoc). Este reposi
 
 ### Letras do Spotify
 
-**Identificador:** `lyrics-spotify-widget`  
-[![Lyrics Spotify Widget](https://img.shields.io/badge/Lyrics_Spotify_Widget-1ed760?style=for-the-badge)](./widgets/html/lyrics-spotify-widget.html)  
+**Identificador:** `lyrics-spotify-widget`
+
+[![Lyrics Spotify Widget](https://img.shields.io/badge/Lyrics_Spotify_Widget-1ed760?style=for-the-badge)](./widgets/html/lyrics-spotify-widget.html)
+
 **Tecnologias:** HTML5, CSS3, JavaScript, Spotify Web API e LRCLIB.
 
 #### Funcionalidades
