@@ -6,7 +6,7 @@ Repositório dos widgets HTML personalizados do agente PhoneBox. Cada ficha abai
 
 O agente PhoneBox para Windows conecta o computador ao aplicativo PhoneBox no Android. Os widgets deste repositório são instalados pelo painel do aplicativo.
 
-[![Projeto original](https://img.shields.io/badge/Projeto_original-000000?style=for-the-badge)](https://github.com/ersinkoc/phonebox)
+[![Projeto original](https://img.shields.io/badge/Projeto_original-292a28?style=for-the-badge)](https://github.com/ersinkoc/phonebox)
 [![Guia em português](https://img.shields.io/badge/Guia_em_portugu%C3%AAs-0969DA?style=for-the-badge)](https://github.com/ersinkoc/phonebox/blob/main/docs/README.pt-BR.md)
 [![Versões e downloads](https://img.shields.io/badge/Vers%C3%B5es_e_downloads-1A7F37?style=for-the-badge)](https://github.com/ersinkoc/phonebox/releases)
 
